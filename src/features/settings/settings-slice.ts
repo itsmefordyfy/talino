@@ -104,6 +104,8 @@ export function cleanDays(value: unknown): number[] {
 /** Saved settings checked on load: an unknown value falls back to its default. */
 export function hydrateSettingsState(saved: Partial<SettingsState>): SettingsState {
   const merged = { ...initialSettingsState, ...saved };
+  // A build from before 2026-11-25 saved a usage-data choice; the setting is gone, so the old field is dropped, never read.
+  delete (merged as { analyticsChoice?: unknown }).analyticsChoice;
   const rate = Number(merged.speechRate);
   return {
     ...merged,

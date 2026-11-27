@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { invalidateLocalQueries } from '@/db/invalidate';
+import { track } from '@/lib/analytics';
 import { reportError } from '@/lib/monitoring';
 
 import { runAutoBackup } from '../api/auto-backup';
@@ -67,6 +68,7 @@ export function useBackupActions() {
       async () => {
         if (!review) return;
         const result = await restoreWithSafety(createBackupContext(db), review.backup, mode, 'manual');
+        track('backup_restored', { mode });
         await invalidateLocalQueries(queryClient);
         await refreshLists();
         setReview(null);
@@ -99,6 +101,7 @@ export function useBackupActions() {
         'create',
         async () => {
           const entry = await createManualBackup(createBackupContext(db), label);
+          track('backup_created');
           await refreshLists();
           setNotice({ tone: 'success', message: strings.manual.created(entry.file.name) });
           // "Export backup file" (as in Pawfetti): the file is made and the share sheet opens on it straight away; it stays listed under Your backup files.

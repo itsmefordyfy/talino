@@ -99,6 +99,15 @@ export type AiTool = {
   checked: string;
 };
 
+/** One series of a bar or line chart: its name (shown in the legend) and one value per category. */
+export type ChartSeries = { name: string; values: number[] };
+
+/** The data of a `chart` block. Bar and line: 1 to 3 series over 2 to 14 categories. Scatter: 3 to 60 points. Pie: 2 to 7 slices, all above zero. */
+export type LessonChart =
+  | { kind: 'bar' | 'line'; categories: string[]; series: ChartSeries[] }
+  | { kind: 'scatter'; points: { x: number; y: number; label?: string }[] }
+  | { kind: 'pie'; slices: { label: string; value: number }[] };
+
 /** One block of a lesson card, drawn in order. Text may use **bold** and `inline code`. */
 /** The kinds of block a lesson body is made of (below). Any of them may carry an `audience`: see `LessonBlock`. */
 export type LessonBlockKind =
@@ -124,6 +133,13 @@ export type LessonBlockKind =
   | { type: 'takeaways'; items: string[] }
   /** A comparison table (technologies, approaches): a header row and rows of the same width. */
   | { type: 'table'; headers: string[]; rows: string[][]; caption?: string }
+  /**
+   * A data chart drawn from the numbers written here (bar or line over categories, a scatter plot, a pie): offline, in the theme's colours.
+   * `title` and `summary` are plain text; the summary says what the chart shows and its main takeaway, and stands alone, because it is
+   * the screen reader's description AND what Listen reads aloud (title, then summary). `unit` is a short hint used when numbers are
+   * written on the chart: a currency symbol such as '₱' or '$' goes in front, anything else ('%', 'units') after. Limits in `lib/chart-rules.ts`.
+   */
+  | ({ type: 'chart'; title: string; summary: string; caption?: string; xLabel?: string; yLabel?: string; unit?: string } & LessonChart)
   /**
    * A version-sensitive statement about a product (a feature, a command, a setting, a plan), with the date
    * it was checked and the official pages it was checked against. Drawn as a dated note with its links,

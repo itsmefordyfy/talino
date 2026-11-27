@@ -9,6 +9,7 @@ import { buildCoachProfileContext, useLearningPlan } from '@/features/onboarding
 import { selectCompanion, selectGoal } from '@/features/settings/settings-slice';
 import { useAccess } from '@/features/store';
 import { useLanguage } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { SERVER_CONFIGURED } from '@/lib/api';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
@@ -98,6 +99,7 @@ export function useCoachChat(initial: { chatId: string | null; mode: string; foc
       const history = retry ? turns : [...turns, { role: 'user' as const, text }];
       const answer = await askCoach(identity, { coachMode: mode, conversationId: chatId, messages: history, context, language });
       await save.mutateAsync({ role: 'assistant', text: answer.reply, mode });
+      track('coach_question_asked', { mode, new_conversation: turns.length === 0 });
       if (answer.quota) {
         setQuota(answer.quota);
         queryClient.setQueryData([...coachKeys.usage, identity.entitlements.length > 0], answer.quota);
@@ -105,6 +107,7 @@ export function useCoachChat(initial: { chatId: string | null; mode: string; foc
     } catch (failure) {
       const code = coachErrorCode(failure);
       if (code === 'unknown') reportError(failure, 'coach');
+      track('coach_error', { error_code: code });
       const body = (failure as { body?: Record<string, unknown> }).body;
       setError({ code, quota: (body?.quota as AiChatQuota | undefined) ?? null, text });
     } finally {

@@ -1,6 +1,7 @@
 import type { Language } from '@/lib/language';
 
 import type { Lesson, LessonBlock } from '../content/types';
+import { chartNarration } from './chart-rules';
 import { splitLesson } from './lesson-structure';
 import { speechPhrases } from './speech-phrases';
 
@@ -56,6 +57,9 @@ function speechParts(title: string, blocks: readonly LessonBlock[], language: La
       case 'diagram':
       case 'visual':
         add(block.caption ? say.diagramWithCaption(stripInline(block.caption)) : say.diagram);
+        break;
+      case 'chart':
+        add(chartNarration(block));
         break;
       case 'version':
         add(`${say.version(block.checked)} ${stripInline(block.text)}${block.plans ? ` ${say.plans(stripInline(block.plans))}` : ''}`);

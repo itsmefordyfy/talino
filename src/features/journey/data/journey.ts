@@ -296,6 +296,23 @@ export const AI_BUILDER_JOURNEY: JourneyDefinition = {
           side: true,
           lateAddition: true,
         },
+        {
+          // Reading data, building charts and a dashboard, and checking what AI says about the numbers (owner's brief, 2026-11-19). An optional side step for everyone, added late
+          // so no existing learner's place moves; the road to the AI Expert certificate is unchanged.
+          id: 'data-analytics-work',
+          kind: 'learn',
+          title: 'Data analytics and BI',
+          summary: 'Turn raw data into decisions you can trust',
+          why: 'Numbers drive most work decisions. You learn to clean data, ask a clear question, chart the answer and check any AI-written analysis against your own calculation before you share it.',
+          objectives: ['Clean and organize a dataset and ask a clear question of it', 'Build charts and a dashboard that people can read', 'Check what AI tells you about data before you trust it'],
+          icon: 'monitoring',
+          steps: [
+            { kind: 'learn', courseId: 'data-analytics-bi' },
+            { kind: 'build', courseId: 'data-analytics-bi', projectId: 'data-analytics-bi-p5' },
+          ],
+          side: true,
+          lateAddition: true,
+        },
       ],
     },
     {

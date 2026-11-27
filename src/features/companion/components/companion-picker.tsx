@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Tali } from '@/components/brand/tali';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 import { MinTouchSize, Radius, Spacing } from '@/constants/theme';
 import { selectCompanion, companionChanged, selectLanguage } from '@/features/settings/settings-slice';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,8 +16,6 @@ import { companionStrings } from '../strings';
 
 /** How long after the step opens the greeting starts. */
 const AUTO_PLAY_DELAY_MS = 500;
-
-const VOICE_LABEL = { tali: 'male', tala: 'female' } as const;
 
 /**
  * Choose the coach: Tali (the young man, a male voice) or Tala (the young woman, a female voice), each with a "Hear" button for
@@ -73,7 +70,6 @@ export function CompanionPicker({ autoPlay = false }: CompanionPickerProps) {
             key={id}
             id={id}
             selected={chosen === id}
-            voice={strings[VOICE_LABEL[id]]}
             hearLabel={playing === id ? strings.playing : strings.hear(COMPANIONS[id].name)}
             hearing={playing === id}
             onPick={() => {
@@ -84,7 +80,7 @@ export function CompanionPicker({ autoPlay = false }: CompanionPickerProps) {
               play(id);
             }}
             onHear={() => hear(id)}
-            accessibilityLabel={strings.choose(COMPANIONS[id].name, strings[VOICE_LABEL[id]])}
+            accessibilityLabel={COMPANIONS[id].name}
           />
         ))}
       </View>
@@ -98,7 +94,6 @@ export function CompanionPicker({ autoPlay = false }: CompanionPickerProps) {
 type CardProps = {
   id: CompanionId;
   selected: boolean;
-  voice: string;
   hearLabel: string;
   hearing: boolean;
   accessibilityLabel: string;
@@ -106,7 +101,7 @@ type CardProps = {
   onHear: () => void;
 };
 
-function CompanionCard({ id, selected, voice, hearLabel, hearing, accessibilityLabel, onPick, onHear }: CardProps) {
+function CompanionCard({ id, selected, hearLabel, hearing, accessibilityLabel, onPick, onHear }: CardProps) {
   const theme = useTheme();
   return (
     <View style={[styles.card, { backgroundColor: selected ? theme.primarySoft : theme.backgroundElement, borderColor: selected ? theme.primary : theme.border, borderWidth: selected ? 2 : 1 }]}>
@@ -115,15 +110,8 @@ function CompanionCard({ id, selected, voice, hearLabel, hearing, accessibilityL
           {/* The picture is the coach's own, whoever is chosen: the card passes its coach to Tali. Tala's canvas is larger (328 against 310 px), so she is drawn proportionally larger to stand as tall as Tali. */}
           <Tali size={id === 'tala' ? 100 : 94} tight mood="happy" companion={id} />
         </View>
-        <View style={styles.titleRow}>
-          <ThemedText type="cardTitle">{COMPANIONS[id].name}</ThemedText>
-          <View style={[styles.mark, { borderColor: selected ? theme.primary : theme.textTertiary, backgroundColor: selected ? theme.primary : 'transparent' }]}>
-            {selected && <Icon name="check" size={14} tint={theme.onPrimary} />}
-          </View>
-        </View>
-        <ThemedText type="caption" themeColor="textSecondary">
-          {voice}
-        </ThemedText>
+        {/* The chosen coach shows by the card's own outline and fill; no check mark and no voice label (owner, 2026-11-27). */}
+        <ThemedText type="cardTitle">{COMPANIONS[id].name}</ThemedText>
       </Pressable>
       <Button title={hearLabel} size="small" variant={hearing ? 'primary' : 'secondary'} icon={hearing ? 'stop' : 'volume_up'} material="solid" onPress={onHear} />
     </View>
@@ -155,19 +143,6 @@ const styles = StyleSheet.create({
     height: 76,
     alignItems: 'center',
     justifyContent: 'flex-end',
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  mark: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   note: {
     textAlign: 'center',

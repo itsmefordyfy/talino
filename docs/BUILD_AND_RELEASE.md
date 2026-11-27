@@ -154,6 +154,8 @@ iPad). The 12.9" / 13" set is enough; the smaller sizes scale from it. A Watch b
 | `npm run doctor` | `expo-doctor` |
 | `npm run release:ios` | Archive and upload to App Store Connect (phone app only); add `-- minor` / `-- major` |
 | `npm run release:ios:watch` | The same with the Apple Watch app included |
+
+**Update 2026-11-21 (owner's request):** plain `npm run release:ios` now sets `TALINO_WATCH=1` itself too, so the Watch targets are always included (`release:ios:watch` stays as an alias); `npm run release:ios -- --no-watch` leaves them out.
 | `npm run release:android` / `npm run release:android:apk` | Signed .aab for Play Console (the second also builds an APK) |
 
 ## Apple Watch app

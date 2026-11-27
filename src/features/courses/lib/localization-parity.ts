@@ -41,6 +41,10 @@ const TEXT_KEYS = new Set([
   'reasons',
   'headers',
   'rows',
+  // The `chart` block's category names and axis titles (its series names and unit stay as written; its numbers must match).
+  'categories',
+  'xLabel',
+  'yLabel',
   'terms',
   'meanings',
   'plans',

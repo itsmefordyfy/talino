@@ -14,6 +14,7 @@
     "@tanstack/react-query": "^5.107.1",
     "acorn": "^8.19.0",
     "expo": "~58.0.25",
+    "expo-application": "~58.1.2",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-blur": "~58.0.6",
@@ -44,12 +45,14 @@
     "expo-splash-screen": "~58.0.14",
     "expo-sqlite": "~58.0.17",
     "expo-status-bar": "~58.0.5",
+    "expo-store-review": "~58.0.3",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.0.8",
     "expo-widgets": "~58.0.29",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.14",
+    "posthog-react-native": "^4.87.2",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -75,19 +78,19 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "NODE_OPTIONS=--max-old-space-size=8192 expo start",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo run:android",
+    "android": "NODE_OPTIONS=--max-old-space-size=8192 expo run:android",
     "android:prod": "expo run:android --variant release",
-    "ios": "expo run:ios --device \"iPhone 18 Pro\"",
+    "ios": "NODE_OPTIONS=--max-old-space-size=8192 expo run:ios --device \"iPhone 18 Pro\"",
     "ios:prod": "expo run:ios --device \"iPhone 18 Pro\" --configuration Release",
-    "ios:watch": "TALINO_WATCH=1 expo prebuild --platform ios --no-install && expo run:ios --device \"iPhone 18 Pro\"",
+    "ios:watch": "TALINO_WATCH=1 expo prebuild --platform ios --no-install && NODE_OPTIONS=--max-old-space-size=8192 expo run:ios --device \"iPhone 18 Pro\"",
     "prebuild:ios": "expo prebuild --platform ios --clean",
     "prebuild:android": "expo prebuild --platform android --clean",
-    "web": "expo start --web",
+    "web": "NODE_OPTIONS=--max-old-space-size=8192 expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:rating",
     "doctor": "npx expo-doctor",
     "release:android": "node scripts/release-android.mjs",
     "release:android:apk": "node scripts/release-android.mjs --apk",
@@ -95,6 +98,7 @@
     "release:ios:watch": "TALINO_WATCH=1 node scripts/release-ios.mjs",
     "test:watch-swift": "diff targets/watch/StreakMath.swift targets/watch-widget/StreakMath.swift && swiftc -o \"${TMPDIR:-/tmp}/talino-streak-checks\" targets/watch/StreakMath.swift scripts/watch-checks/main.swift && \"${TMPDIR:-/tmp}/talino-streak-checks\"",
     "test": "jest --passWithNoTests",
+    "test:rating": "node --experimental-strip-types --test scripts/rating-tests/*.test.mjs",
     "i18n:queue": "WRITE_QUEUE=1 jest src/features/courses/lib/localization-queue.test.ts"
   },
   "private": true,
@@ -109,6 +113,10 @@
     ],
     "setupFiles": [
       "<rootDir>/jest/setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/scripts/rating-tests/"
     ],
     "resolver": "react-native-worklets/jest/resolver.js",
     "watchman": false

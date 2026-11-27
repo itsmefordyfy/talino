@@ -20,9 +20,11 @@ import { coachErrorCode, requestReview, reviewFeedback, useCoachIdentity } from 
 import { adaptProject, inheritLevels, LevelNote, levelStrings, courseStrings, findProject, localizedProject, parseStepsDone, useLearning, useSaveReview, useSaveSubmissionDraft, useSetProjectSteps } from '@/features/courses';
 import { onboardingStrings, useLearnerLevel } from '@/features/onboarding';
 import { labResultsText, practiceStrings, practiceSummaryText, useLabSummaries, usePracticeSummaries } from '@/features/practice';
+import { noteProjectPassed } from '@/features/review';
 import { useAccess } from '@/features/store';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useLanguage, useLocalized } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { successFeedback } from '@/lib/haptics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
@@ -98,6 +100,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     try {
       const result = await requestReview(identity, { projectId, reviewId: newId(), link: isLink ? linkValue.trim() : '', submission: noteValue.trim(), language, level: learner.level, practice: practiceSummaryText(practice.data ?? []), labs: labResultsText(labs.data ?? []), artifacts: isArchitecture ? artifactsSummaryText(artifacts.data ?? []) : '' });
       await saveReview.mutateAsync({ projectId, courseId: course.id, outcome: { status: result.review.verdict === 'pass' ? 'passed' : 'needs_work', feedback: reviewFeedback(result.review, language), token: result.token, submission } });
+      track('project_reviewed', { course_id: course.id, verdict: result.review.verdict === 'pass' ? 'passed' : 'needs_work' });
+      // A project passing review is a win (or the end of the course): the rating prompt may follow, later, on a calm tab.
+      if (result.review.verdict === 'pass') noteProjectPassed({ projectId: project.id, courseId: course.id, before: learning.progressFor(course.id), alreadyPassed: passed });
       if (result.review.verdict === 'pass') successFeedback();
     } catch (error) {
       persistDraft();

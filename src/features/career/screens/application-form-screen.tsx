@@ -14,6 +14,7 @@ import { ErrorState, LoadingState, NotFoundState } from '@/components/ui/state-v
 import { TextField } from '@/components/ui/text-field';
 import { TimeField } from '@/components/ui/time-field';
 import { useLocalized, useStrings } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { todayISO, toISODate, toTimeString } from '@/lib/dates';
 import { successFeedback } from '@/lib/haptics';
 import { newId } from '@/lib/id';
@@ -101,6 +102,7 @@ function ApplicationForm({ initial }: ApplicationFormProps) {
       },
       {
         onSuccess: () => {
+          track('job_application_saved', { kind, stage, is_new: !initial });
           successFeedback();
           closeScreen();
         },

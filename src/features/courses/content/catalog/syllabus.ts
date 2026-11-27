@@ -2,6 +2,7 @@ import { SYLLABUS_AGENTS } from './syllabus-agents';
 import { SYLLABUS_AI_1 } from './syllabus-ai-1';
 import { SYLLABUS_AI_2 } from './syllabus-ai-2';
 import { SYLLABUS_AI_AUTOMATION } from './syllabus-ai-automation';
+import { SYLLABUS_DATA_ANALYTICS } from './syllabus-data-analytics';
 import { SYLLABUS_AI_FUNDAMENTALS } from './syllabus-ai-fundamentals';
 import { SYLLABUS_ARCHITECTURE } from './syllabus-architecture';
 import { SYLLABUS_DSA } from './syllabus-dsa';
@@ -21,7 +22,7 @@ export type { SyllabusEntry, SyllabusModule } from './syllabus-types';
  * C AI coding tools, D AI-assisted development workflows, E advanced AI software engineering, F building and monetising software
  * with AI. The earlier plan of 54 language, framework and backend courses was dropped by the owner the same day (docs/content/AI_FIRST_AUDIT.md).
  */
-export const CATALOG_SYLLABUS: readonly SyllabusEntry[] = [...SYLLABUS_AI_1, ...SYLLABUS_AI_2, ...SYLLABUS_FOUNDATIONS, ...SYLLABUS_DSA, ...SYLLABUS_OOP, ...SYLLABUS_SOFT_SKILLS, ...SYLLABUS_INTERNATIONAL_CLIENTS, ...SYLLABUS_GENAI, ...SYLLABUS_PRODUCTIVITY, ...SYLLABUS_AI_FUNDAMENTALS, ...SYLLABUS_ARCHITECTURE, ...SYLLABUS_LLM, ...SYLLABUS_AI_AUTOMATION, ...SYLLABUS_AGENTS];
+export const CATALOG_SYLLABUS: readonly SyllabusEntry[] = [...SYLLABUS_AI_1, ...SYLLABUS_AI_2, ...SYLLABUS_FOUNDATIONS, ...SYLLABUS_DSA, ...SYLLABUS_OOP, ...SYLLABUS_SOFT_SKILLS, ...SYLLABUS_INTERNATIONAL_CLIENTS, ...SYLLABUS_GENAI, ...SYLLABUS_PRODUCTIVITY, ...SYLLABUS_AI_FUNDAMENTALS, ...SYLLABUS_ARCHITECTURE, ...SYLLABUS_LLM, ...SYLLABUS_AI_AUTOMATION, ...SYLLABUS_DATA_ANALYTICS, ...SYLLABUS_AGENTS];
 
 const byId = new Map(CATALOG_SYLLABUS.map((entry) => [entry.id, entry]));
 

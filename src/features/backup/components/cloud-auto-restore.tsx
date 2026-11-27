@@ -10,6 +10,7 @@ import { checkForBackup, startAutoRestore } from '../api/auto-restore';
 import { createBackupContext } from '../api/default-context';
 import { cloudProvider } from '../cloud/cloud-provider';
 import { nextLookDelay } from '../lib/auto-restore';
+import { FIRST_LOOK_CAP_MS, settleFirstLook } from '../lib/first-look';
 
 /**
  * A fresh install's (or a new phone's) background restore, mounted once in `AppHosts`: the welcome shows at once
@@ -32,6 +33,8 @@ export function CloudAutoRestore() {
     let wanted = false;
     let finished = false;
     let stopWatching: (() => void) | null = null;
+    // The welcome waits for the first look (see lib/first-look); never longer than the cap.
+    const cap = setTimeout(settleFirstLook, FIRST_LOOK_CAP_MS);
 
     const stop = () => {
       finished = true;
@@ -67,8 +70,10 @@ export function CloudAutoRestore() {
         stop();
         // Every screen reads the database again, whichever is open.
         await invalidateLocalQueries(queryClient);
+        settleFirstLook();
         return;
       }
+      settleFirstLook();
       if (!result.due) {
         stop();
         return;
@@ -82,7 +87,11 @@ export function CloudAutoRestore() {
     };
 
     void startAutoRestore(ctx).then((due) => {
-      if (cancelled || !due) return;
+      if (cancelled) return;
+      if (!due) {
+        settleFirstLook();
+        return;
+      }
       timer = setTimeout(() => void look(), nextLookDelay(0));
       try {
         // iPhone: iCloud says when a backup turns up, so the restore starts right then.
@@ -90,7 +99,10 @@ export function CloudAutoRestore() {
       } catch (error) {
         reportError(error, 'app', { step: 'auto-restore-watch' });
       }
-    }, (error: unknown) => reportError(error, 'app', { step: 'auto-restore-start' }));
+    }, (error: unknown) => {
+      settleFirstLook();
+      reportError(error, 'app', { step: 'auto-restore-start' });
+    });
 
     // Back from the background (a network came on, iCloud synced): look again if it is still due.
     const subscription = AppState.addEventListener('change', (state) => {
@@ -98,6 +110,7 @@ export function CloudAutoRestore() {
     });
     return () => {
       cancelled = true;
+      clearTimeout(cap);
       stop();
       subscription.remove();
     };

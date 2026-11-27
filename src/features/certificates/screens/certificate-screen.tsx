@@ -16,6 +16,7 @@ import { useDbQuery } from '@/db/use-db-query';
 import { CAREER_COURSES, getCourse, useLearning } from '@/features/courses';
 import { learnerNameChanged, selectLearnerName } from '@/features/settings/settings-slice';
 import { useLocalized } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { formatDate } from '@/lib/dates';
 import { reportError } from '@/lib/monitoring';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -54,7 +55,7 @@ function CourseCertificateScreen({ courseId }: { courseId: string }) {
   const ready = complete && learnerName.length >= 2;
 
   useEffect(() => {
-    if (ready && certificates.data && !row) ensure.mutate({ courseId, name: learnerName });
+    if (ready && certificates.data && !row) ensure.mutate({ courseId, name: learnerName }, { onSuccess: () => track('certificate_earned', { kind: 'course' }) });
   }, [ready, certificates.data, row, courseId, learnerName, ensure]);
 
   if (learning.isPending || certificates.isPending) return <LoadingState />;

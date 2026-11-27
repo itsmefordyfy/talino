@@ -8,6 +8,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useStrings } from '@/hooks/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 import { tapFeedback } from '@/lib/haptics';
+import { useRegisterOverlay } from '@/lib/overlay-signal';
 
 import { Button } from './button';
 import { useModalPadding } from './modal-safe-area';
@@ -53,6 +54,8 @@ export function PickerDialog({ visible, children, onDone, onCancel }: PickerDial
   const [content, setContent] = useState(0);
   const scrollable = content > viewport + 1 && viewport > 0;
   if (visible && !mounted) setMounted(true);
+  // The rating prompt never opens on top of a sheet or a dialog.
+  useRegisterOverlay(mounted);
   useEffect(() => {
     if (visible) opacity.set(withDelay(reduceMotion ? 0 : SETTLE_MS, withTiming(1, { duration: reduceMotion ? 0 : FADE_IN_MS })));
     else

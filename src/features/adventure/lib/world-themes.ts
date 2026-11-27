@@ -452,6 +452,13 @@ export const WORLD_THEMES: Record<string, WorldTheme> = {
     tone: 'violet',
     story: { premise: 'In the Glass Engine Room, every gear of an AI assistant turns in plain view, and the people who learn to read it stop being surprised by what it says.', mission: 'Follow a sentence from tokens to numbers to attention to a finished reply, learn why models forget and make things up, and design a workflow you can trust.' },
   },
+  // Data Analytics and Business Intelligence with AI (2026-11-19).
+  'data-analytics-bi': {
+    name: 'The Chart Harbor',
+    icon: 'monitoring',
+    tone: 'mint',
+    story: { premise: 'In the Chart Harbor, every ship arrives with a ledger and every ledger holds a story, and the harbor masters who last are the ones who count the cargo themselves before they trust a number.', mission: 'Clean the data, ask clear questions, build charts and a dashboard people can read, and check what AI tells you against your own calculation, until your numbers can be trusted.' },
+  },
 };
 
 const KIND_FALLBACK: Record<string, WorldTone> = { starter: 'indigo', career: 'violet', mini: 'mint', path: 'indigo', standard: 'violet' };

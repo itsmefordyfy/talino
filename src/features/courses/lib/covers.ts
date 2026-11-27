@@ -127,6 +127,8 @@ export const COURSE_COVERS: Record<string, CourseCoverArt> = {
   'building-ai-agents': { scene: 'flow', palette: 'ocean', pose: 'coding' },
   // How Large Language Models Work (2026-11-18): a neural network lit up, seen from inside.
   'how-llms-work': { scene: 'neural', palette: 'night', pose: 'curious' },
+  // Data Analytics and Business Intelligence with AI (2026-11-19): a chart read and questioned, in mint so it stays apart from AI for Data Analysts (ocean).
+  'data-analytics-bi': { scene: 'chart', palette: 'mint', pose: 'thinking' },
   'deploy-with-vercel': { scene: 'cloud', palette: 'violet', pose: 'confident' },
 };
 

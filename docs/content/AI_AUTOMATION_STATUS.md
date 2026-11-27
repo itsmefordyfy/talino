@@ -1,6 +1,6 @@
-# AI Automation for Business and Everyday Work: status (2026-11-18)
+# AI Automation for Business and Everyday Work: status (2026-11-18, narration 2026-11-19)
 
-**State: written, registered, wired and passing its checks in code. Never seen running on a device or simulator, never run against live Gemini, not narrated.**
+**State: written, registered, wired and passing its checks in code. Never run against live Gemini. Narrated with Kokoro (both voices, hosted on R2, 2026-11-19); the course page and lesson 1 with its Listen player were seen on the iPhone 18 Pro simulator, nothing else on screen.**
 Design: `docs/superpowers/specs/2026-11-18-ai-automation-course-design.md`. Writer brief: `docs/content/AI_AUTOMATION_BRIEF.md`. Syllabus: `catalog/syllabus-ai-automation.ts`.
 
 ## What exists
@@ -28,7 +28,7 @@ Design: `docs/superpowers/specs/2026-11-18-ai-automation-course-design.md`. Writ
 ## Not done, and why
 - **Not seen on any screen** (no simulator or device was used): lessons, diagrams, the workflow builder, assessment parts, project screens, the journey node, the course page, dark mode, iPad, Android.
 - **No live Gemini call:** Tali's coaching and project reviews for this course have never run against a model; the hosted route needs no redeploy for this course, but Tali's instructions only reach release builds when the route is redeployed.
-- **Kokoro narration scripts not exported or recorded:** `seq -f 'ai-automation-business-%02g' 1 83 > scripts/audio/out/ai-automation-lessons.txt && cat scripts/audio/out/ai-automation-lessons.txt | xargs node scripts/audio/export-scripts.cjs`, then `scripts/audio/run-ai-automation.sh`. Local files; upload is the owner's.
+- **Narration done (2026-11-19):** 83 lessons x 2 voices (am_puck, af_heart), about 10.2 h each, 498 files on R2, timing hashes match the current text. `scripts/audio/pronunciation.py` respells FAQ, ROI, clock-time AM and VA for speech only; the 24 lessons with them were re-recorded and re-uploaded. Not listened to by a person; PHP reads as letters; if a lesson's text changes it must be exported and recorded again (local copies of the other 59 lessons were cleared on 2026-11-18).
 - **Content was checked by rules and by its writers, not by a person.** Examples are invented; arithmetic in the worked examples was checked by the writers; general statements about AI and tools (prompt injection, keys scanned in public pages, OCR look-alike characters, HTTP status meanings, GMT offsets in mid-November 2026) are written as general and hedged, and a subject-matter read is advisable.
 - **Tests in the tree that fail and are not from this work:** `catalog.test` "every syllabus course has been written and registered" and the whole of `how-llms-work.course.test` (another session's course, not yet written or registered); in `strings-parity.test`, the activities, store and most coach findings (`matchTryAgain`, `howTo.*`, `plan.*`) and in `ui-labels.test` the `backup` labels (`strings.ts` files other sessions are editing).
 - **One failure that is from this work:** `strings-parity.test` "coachStrings reads as natural Tagalog" flags `focusSuggestions.lesson-auto[2]` (English words in the Tagalog table). The four `-auto` suggestion keys are English in both the `en` and `fil` tables because of the standing no-Filipino rule, so that line stays flagged until the owner supplies Tagalog or the test is relaxed for these keys. Not changed.

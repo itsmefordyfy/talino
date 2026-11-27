@@ -18,6 +18,7 @@ import { TextField } from '@/components/ui/text-field';
 import { Toggle } from '@/components/ui/toggle';
 import { FeatureTones, Radius, Spacing } from '@/constants/theme';
 import { photoStrings, useProfilePhoto, type ResumeProfile } from '@/features/resume';
+import { noteMilestone } from '@/features/review';
 import { learnerNameChanged, selectLearnerName } from '@/features/settings/settings-slice';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useLocalized, useStrings } from '@/hooks/use-strings';
@@ -118,6 +119,8 @@ function PortfolioContent({ portfolio, profile, state }: PortfolioContentProps) 
       const editToken = result.editToken ?? state?.editToken;
       if (!editToken) throw new Error('portfolio published without an edit token');
       await saveState.mutateAsync({ slug: result.slug, editToken, talent, contactEmail, publishedAt: new Date().toISOString() });
+      // The first publish of the page is a win; later updates carry the same slug and count nothing more.
+      noteMilestone('portfolio_published', result.slug);
       successFeedback();
       setNotice({ tone: 'success', text: state ? strings.updated : strings.published });
     } catch (error) {

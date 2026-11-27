@@ -36,10 +36,10 @@ export const GoalActivityLayout = (props: GoalActivityProps, _environment: LiveA
   const muted = 'rgba(255,255,255,0.7)';
   const accent = '#9F8AFF';
 
-  // The coach's picture when it could be copied into the shared folder, an icon when not (an older build, no App Group).
+  // The coach's picture from the extension's own asset catalog, an icon when the props carry no name.
   const coach = (size: number) =>
     props.image ? (
-      <Image uiImage={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ width: size, height: size })]} />
+      <Image assetName={props.image} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ width: size, height: size })]} />
     ) : (
       <Image systemName={props.reached ? 'checkmark.circle.fill' : 'timer'} size={size * 0.5} color={accent} />
     );

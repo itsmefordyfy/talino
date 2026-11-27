@@ -24,6 +24,12 @@ export function goalProgress(goalMinutes: number, studiedMs: number): GoalProgre
   return { goalMinutes: goal, doneMinutes, minutesLeft: goal - doneMinutes, fraction: Math.min(1, studied / goalMs), reached };
 }
 
+/**
+ * The name of the coach's picture in the widget extension's own asset catalog (`assets/widget/Assets.xcassets`, added by
+ * `plugins/with-widget-assets.js`): the layout draws it with `<Image assetName>`. Going toward the goal, or done.
+ */
+export const coachArtName = (companion: 'tali' | 'tala', reached: boolean): string => `coach-${companion}-${reached ? 'done' : 'going'}`;
+
 /** Everything the activity layout needs, as plain values it can read in the widget's own process. */
 export type GoalActivityProps = {
   /** "Your daily goal". */
@@ -37,7 +43,7 @@ export type GoalActivityProps = {
   progressText: string;
   fraction: number;
   reached: boolean;
-  /** `file://` URI of the coach's picture in the shared widgets folder, or null (an icon shows instead). */
+  /** The coach's picture, by its name in the widget's asset catalog (`coachArtName`), or null (an icon shows instead). */
   image: string | null;
 };
 

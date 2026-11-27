@@ -31,11 +31,11 @@ describe('pinning one model for one call', () => {
 
   test('a pinned call does not rest the model for everyone else', async () => {
     fetchMock.mockImplementation(async () => new Response('{}', { status: 503 }));
-    await callGemini('key', { contents: [] }, { model: 'gemini-3.1-flash-lite' });
+    await callGemini('key', { contents: [] }, { model: 'gemini-3.8-flash' });
     fetchMock.mockReset();
     fetchMock.mockImplementation(async () => ok());
     await callGemini('key', { contents: [] });
-    expect(urls()[0]).toContain('gemini-3.1-flash-lite:');
+    expect(urls()[0]).toContain('gemini-3.8-flash:');
   });
 
   test('without a pin the chain still falls back as it always did', async () => {
@@ -54,18 +54,18 @@ describe('compareModels', () => {
     process.env = { ...env };
   });
 
-  test('is the first and the last model of the chain', () => {
+  test('is the cheapest (last) and the best (first) model of the chain', () => {
     delete process.env.GEMINI_MODELS;
     delete process.env.LAB_COMPARE_MODELS;
-    expect(compareModels()).toEqual({ small: 'gemini-3.1-flash-lite', large: 'gemini-3.6-flash' });
+    expect(compareModels()).toEqual({ small: 'gemini-3.1-flash-lite', large: 'gemini-3.8-flash' });
     process.env.GEMINI_MODELS = 'a-model, b-model, c-model';
-    expect(compareModels()).toEqual({ small: 'a-model', large: 'c-model' });
+    expect(compareModels()).toEqual({ small: 'c-model', large: 'a-model' });
   });
   test('LAB_COMPARE_MODELS chooses exactly two; anything else is ignored', () => {
     process.env.LAB_COMPARE_MODELS = 'tiny-1,big-2';
     expect(compareModels()).toEqual({ small: 'tiny-1', large: 'big-2' });
     process.env.LAB_COMPARE_MODELS = 'only-one';
-    expect(compareModels()).toEqual({ small: 'gemini-3.1-flash-lite', large: 'gemini-3.6-flash' });
+    expect(compareModels()).toEqual({ small: 'gemini-3.1-flash-lite', large: 'gemini-3.8-flash' });
     process.env.LAB_COMPARE_MODELS = 'bad name,x y';
     expect(compareModels()).not.toBeNull();
   });

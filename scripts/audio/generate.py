@@ -19,6 +19,7 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 from peaks import write_peaks
+from pronunciation import for_speech
 from word_timing import segment_words
 
 HERE = Path(__file__).parent
@@ -70,10 +71,10 @@ def speak_segments(kokoro: Kokoro, segments: list, voice: str, speed: float):
     lang = 'en-us' if voice.startswith('a') else 'en-gb'
     for segment in segments:
         if words is not None:
-            samples, starts, _ = segment_words(kokoro, segment['text'], voice, speed, lang)
+            samples, starts, _ = segment_words(kokoro, for_speech(segment['text']), voice, speed, lang)
             words.append([round(cursor / SAMPLE_RATE + value, 3) for value in starts])
         else:
-            samples, _ = kokoro.create(segment['text'], voice=voice, speed=speed, lang=lang)
+            samples, _ = kokoro.create(for_speech(segment['text']), voice=voice, speed=speed, lang=lang)
         start = cursor / SAMPLE_RATE
         cursor += len(samples)
         timing.append([round(start, 3), round(cursor / SAMPLE_RATE, 3)])

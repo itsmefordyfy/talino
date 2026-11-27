@@ -4,6 +4,7 @@ import { findVisual } from '../../visuals';
 import { parseMermaidSubset, validateDiagram } from '../../visuals/diagrams';
 import { getSyllabus, lessonLimitOf, MASTERCLASS_MIN_LESSONS, MINI_MAX_LESSONS, STANDARD_MIN_LESSONS } from '../content/catalog/syllabus';
 import type { Course } from '../content/types';
+import { chartProblems } from './chart-rules';
 import { demoBlockProblems } from './demo-block';
 import { lessonStructureProblems } from './lesson-structure';
 import { EXPERIENCE_LEVELS, levelIndex, type Audience } from '../content/levels';
@@ -120,6 +121,7 @@ export function standardCourseProblems(course: Course, today: Date = new Date())
       }
       if (block.type === 'code' && !block.language.trim()) problems.push(`${lesson.id} has a code block with no language`);
       if (block.type === 'demo') for (const problem of demoBlockProblems(block)) problems.push(`${lesson.id} ${problem}`);
+      if (block.type === 'chart') for (const problem of chartProblems(block)) problems.push(`${lesson.id} ${problem}`);
     }
   });
 

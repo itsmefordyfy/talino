@@ -1,13 +1,11 @@
-import { Asset } from 'expo-asset';
-import { Directory, File } from 'expo-file-system';
 import { requireOptionalNativeModule } from 'expo';
 import { AppState } from 'react-native';
 import type { LiveActivityFactory } from 'expo-widgets';
 
-import type { CompanionId } from '@/features/companion/lib/companions';
 import { reportError } from '@/lib/monitoring';
 
 import {
+  coachArtName,
   goalActivityProps,
   goalProgress,
   nextMidnight,
@@ -49,43 +47,6 @@ function factory(): LiveActivityFactory<GoalActivityProps> | null {
   return cached;
 }
 
-/** The coach's two poses on the card: working toward the goal, and the goal reached (256 px copies: a widget has little memory, and the full poses are 930 px). */
-const IMAGES: Record<CompanionId, { going: number; done: number }> = {
-  tali: { going: require('@/assets/images/activity/tali-going.png'), done: require('@/assets/images/activity/tali-done.png') },
-  tala: { going: require('@/assets/images/activity/tala-going.png'), done: require('@/assets/images/activity/tala-done.png') },
-};
-
-const copied = new Map<number, string | null>();
-
-/**
- * The picture's `file://` URI in the folder the app and its widget both read (the App Group's `ExpoWidgets`), copied once from the bundled
- * asset. The widget process can't see the app's assets, which is why it needs a copy. Null when there is no such folder (a build made
- * without the widgets plugin) or the copy fails: the card then shows an icon instead.
- */
-async function coachImage(asset: number): Promise<string | null> {
-  const known = copied.get(asset);
-  if (known !== undefined) return known;
-  let uri: string | null = null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { widgetsDirectory } = require('expo-widgets') as typeof import('expo-widgets');
-    if (widgetsDirectory) {
-      const resolved = Asset.fromModule(asset);
-      await resolved.downloadAsync();
-      const source = resolved.localUri ?? resolved.uri;
-      const directory = new Directory(widgetsDirectory);
-      if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
-      const target = new File(directory, `goal-${resolved.hash ?? asset}.${resolved.type || 'png'}`);
-      if (!target.exists) new File(source).copy(target);
-      uri = target.uri;
-    }
-  } catch (error) {
-    reportError(error, 'goal-activity', { step: 'image' });
-  }
-  copied.set(asset, uri);
-  return uri;
-}
-
 let last: GoalActivitySnapshot | null = null;
 /** The day the finished card was last sent for, so reaching the goal ends the card once and a later sync never starts it again. */
 let finishedOn: string | null = null;
@@ -114,14 +75,12 @@ export async function syncGoalActivity({ goalMinutes, studiedMs, companion, day 
       if (finishedOn === day) return;
       finishedOn = day;
       if (instances.length === 0) return;
-      const image = await coachImage(IMAGES[companion].done);
-      const props = goalActivityProps(progress, image);
+      const props = goalActivityProps(progress, coachArtName(companion, true));
       await Promise.all(instances.map((instance) => instance.end({ after: new Date(now + REACHED_LINGER_MS) }, props)));
       return;
     }
     if (!wantsGoalActivity(goalMinutes, progress)) return;
-    const image = await coachImage(IMAGES[companion].going);
-    const props = goalActivityProps(progress, image);
+    const props = goalActivityProps(progress, coachArtName(companion, false));
     const snapshot = snapshotOf(props, now);
     const stale = nextMidnight(new Date(now));
     if (instances.length === 0) {

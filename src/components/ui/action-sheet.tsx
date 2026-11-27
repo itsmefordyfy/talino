@@ -8,6 +8,7 @@ import { MinTouchSize, Radius, Spacing } from '@/constants/theme';
 import { useStrings } from '@/hooks/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 import { tapFeedback } from '@/lib/haptics';
+import { useRegisterOverlay } from '@/lib/overlay-signal';
 
 import type { ActionSheetProps } from './action-sheet.types';
 import { Divider } from './divider';
@@ -47,6 +48,8 @@ export function ActionSheet({ visible, title, options, onClose }: ActionSheetPro
   };
   const onDismiss = useModalGone(mounted, runChosen);
   if (visible && !mounted) setMounted(true);
+  // The rating prompt never opens on top of a sheet or a dialog.
+  useRegisterOverlay(mounted);
   useEffect(() => {
     if (visible) progress.set(withTiming(1, { duration: reduceMotion ? 0 : IN_MS }));
     else

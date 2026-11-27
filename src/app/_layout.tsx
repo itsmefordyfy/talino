@@ -14,8 +14,9 @@ import { initDatabase } from '@/db/init';
 import { DATABASE_NAME } from '@/db/migrations';
 import { AppHosts } from '@/features/app-hosts';
 import { appScreens } from '@/features/app-screens';
+import { useFirstLookSettled } from '@/features/backup';
 import { ListenBarFrame } from '@/features/courses';
-import { selectAppearance, selectCompanion, selectLanguage } from '@/features/settings/settings-slice';
+import { selectAppearance, selectCompanion, selectLanguage, selectOnboarded } from '@/features/settings/settings-slice';
 import { purchases } from '@/features/store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useStackHeaderOptions } from '@/hooks/use-stack-header-options';
@@ -74,6 +75,11 @@ function AppNavigator() {
   const appearance = useAppSelector(selectAppearance);
   const language = useAppSelector(selectLanguage);
   const companion = useAppSelector(selectCompanion);
+  const onboarded = useAppSelector(selectOnboarded);
+  // A reinstall has no saved settings, so the welcome would flash before a restored backup marks the learner onboarded: the splash
+  // stays up until the first look for a backup has settled (capped, see features/backup/lib/first-look).
+  const firstLookSettled = useFirstLookSettled();
+  const ready = onboarded || firstLookSettled;
   const baseTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
   // Sentry names the screen an error happened on from the navigation container.
   const navigationRef = useNavigationContainerRef();
@@ -93,8 +99,8 @@ function AppNavigator() {
     void SystemUI.setBackgroundColorAsync(colors.background);
   }, [colors.background]);
   useEffect(() => {
-    void SplashScreen.hideAsync();
-  }, []);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
   const presets = makeScreenPresets(colors, language, companion);
 

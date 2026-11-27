@@ -8,7 +8,7 @@ const folder = join(__dirname, '../../../assets/images/tali');
 const poses = [...source.matchAll(/^ {2}(\w+): require\('@\/assets\/images\/tali\/([\w-]+)\.webp'\),$/gm)].map(([, mood, file]) => ({ mood, file }));
 
 describe('Tali poses', () => {
-  test('lists all twenty poses from the character sheet', () => {
+  test('lists all twenty poses', () => {
     expect(poses).toHaveLength(20);
     expect(new Set(poses.map((pose) => pose.file)).size).toBe(20);
   });
@@ -63,10 +63,14 @@ describe('Tala poses', () => {
       const bits = bytes.readUInt32LE(21);
       sides.add(`${(bits & 0x3fff) + 1}x${((bits >> 14) & 0x3fff) + 1}`);
     }
-    expect([...sides]).toEqual(['984x984']);
+    expect([...sides]).toEqual(['1024x1024']);
   });
 
-  test('the tight crop for Tala matches her canvas (328 px, 104 rows of air)', () => {
-    expect(source).toMatch(/tala: \{ side: 328, cropTop: 104 \}/);
+  test('Tali and Tala share one 1024 px square canvas', () => {
+    const size = (file: string) => {
+      const bits = readFileSync(file).readUInt32LE(21);
+      return `${(bits & 0x3fff) + 1}x${((bits >> 14) & 0x3fff) + 1}`;
+    };
+    expect(new Set(poses.map(({ file }) => size(join(folder, `${file}.webp`))))).toEqual(new Set(['1024x1024']));
   });
 });

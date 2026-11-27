@@ -4,6 +4,8 @@ import { useDbMutation } from '@/db/use-db-mutation';
 import { useDbQuery } from '@/db/use-db-query';
 import { useCoachIdentity } from '@/features/coach';
 import { useMasterContent } from '@/features/resume';
+import { noteMilestone } from '@/features/review';
+import { track } from '@/lib/analytics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
 
@@ -59,6 +61,8 @@ export function useStartInterview() {
     try {
       const turn = await requestTurn(identity, { interviewId: input.id, setup: input.setup, notes: '', candidate: input.setup.useProfile ? candidate : '', asked: 0, answered: 0, followUps: 0, messages: [] });
       await addTurn(db, { id: newId(), interviewId: input.id, text: turn.reply, kind: turn.kind, topic: turn.topic, notes: turn.notes });
+      const { setup } = input;
+      track('interview_started', { type: setup.type, level: setup.level, difficulty: setup.difficulty, style: setup.style, length: setup.length, with_job_description: setup.jobDescription.trim() !== '', use_profile: setup.useProfile });
       return input.id;
     } catch (failure) {
       await deleteInterview(db, input.id);
@@ -160,6 +164,7 @@ export function useInterviewReport(id: string) {
   const generate = async () => {
     if (!data || state.phase === 'working') return;
     if (answers < MIN_ANSWERS_FOR_REPORT) {
+      track('interview_report_generated', { outcome: 'too_short' });
       setState({ phase: 'too_short' });
       return;
     }
@@ -167,10 +172,13 @@ export function useInterviewReport(id: string) {
     try {
       const report = await requestReport(identity, { interviewId: id, setup: data.setup, notes: data.interview.notes, candidate: data.setup.useProfile ? candidate : '', messages: plain(data.messages) });
       await save.mutateAsync(report);
+      track('interview_report_generated', { outcome: 'ready' });
+      noteMilestone('interview_report', id);
       setState({ phase: 'idle' });
     } catch (failure) {
       const code = interviewErrorCode(failure);
       if (code === 'unknown') reportError(failure, 'interview', { step: 'report' });
+      track('interview_report_generated', code === 'too_short' ? { outcome: 'too_short' } : { outcome: 'error', error_code: code });
       setState(code === 'too_short' ? { phase: 'too_short' } : { phase: 'failed', code });
     }
   };

@@ -1,7 +1,7 @@
 import { hydrateSettingsState, initialSettingsState, type SettingsState } from '@/features/settings/settings-slice';
 
 /**
- * The settings a backup carries: the learner's own choices. Never the phone's state (`autoBackup`), a
+ * The settings a backup carries: the learner's own choices. Never the phone's own state (`autoBackup`), a
  * purchase, the device id, a store id or any address with a key: none of those is in the settings slice,
  * and this list is the only door a setting can go through.
  */

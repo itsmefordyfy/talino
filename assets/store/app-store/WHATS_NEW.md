@@ -1,13 +1,26 @@
 # What's New (App Store / Google Play)
 
-Plain text with • bullets, ready to paste. Talino has not shipped yet: for the first release, App Store Connect shows the
-description instead (see DESCRIPTION.md), so use this list there (and as Promotional Text, the first line). Update it with every change.
+Plain text with • bullets, ready to paste. Update it with every change (the in-app sheet is `src/features/whats-new`).
+Version 1.0's list is kept below for reference.
 
 ## Promotional Text (under 170 characters)
 
-New: Programming Fundamentals. Learn to think like a programmer, then build with AI.
+New: Data Analytics and Business Intelligence with AI. Turn raw data into decisions you can trust, then build with AI.
 
-## What's New in This Version
+## What's New in This Version (1.1)
+
+New: Data Analytics and Business Intelligence with AI, a beginner course on turning raw data into decisions
+• 103 lessons in 12 modules: clean and organize a dataset, ask a clear question, summarize it, build charts and a dashboard, and tell the story to the people who decide
+• Learn to use AI to help with the analysis, and to check every number it gives you against your own calculation. Nine projects, from a first cleaned dataset to a business performance dashboard and a capstone. No coding needed
+New: charts you can read in lessons
+• Bar, line, scatter and pie charts appear right in lessons, with a short summary read aloud when you listen
+New: your daily goal on the Lock Screen (iPhone)
+• A card with Tali or Tala shows how many minutes you have left today, on the Lock Screen and in the Dynamic Island
+New: Try our other apps, in Settings
+New: a fresh look for Tali and Tala
+• Your coaches are redrawn, sharper and friendlier, with 20 new expressions
+
+## Earlier: What's New in 1.0 (the first release)
 
 New: a friendlier welcome that builds your path
 • Pick the course you want to learn from the ones that match your answers, with a clear Recommended pick and Free or Pro on each

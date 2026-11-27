@@ -8,6 +8,11 @@
  *   npm run release:ios -- major         1.4 → 2.0, build number +1
  *   npm run release:ios -- --no-upload   archives only, and opens it in Xcode's Organizer
  *   npm run release:ios -- --dry-run     shows the next version and changes nothing
+ *   npm run release:ios -- --no-watch    leaves the Apple Watch app out (it is always included otherwise)
+ *
+ * **The Apple Watch app is always in the build** (owner's call, 2026-11-21): the script sets TALINO_WATCH=1 for every command
+ * it runs (the prebuild reads it), so no flag is typed. It needs the App IDs <bundle id>.watchkitapp and its widget in
+ * the Apple Developer account, with the App Group.
  *   npm run release:ios -- --without-keys   skips the server-URL and RevenueCat-key checks (first test build only)
  *
  * The very first release (no ios.buildNumber in app.json yet) keeps the version and uses build 1.
@@ -34,7 +39,7 @@ function fail(message) {
 }
 
 function run(command, cwd = ROOT) {
-  execSync(command, { cwd, stdio: 'inherit', env: { ...process.env, EXPO_NO_GIT_STATUS: '1' } });
+  execSync(command, { cwd, stdio: 'inherit', env: { ...process.env, EXPO_NO_GIT_STATUS: '1', ...(withWatch ? { TALINO_WATCH: '1' } : {}) } });
 }
 
 /**
@@ -58,6 +63,7 @@ function busy() {
 const args = process.argv.slice(2);
 const upload = !args.includes('--no-upload');
 const dryRun = args.includes('--dry-run');
+const withWatch = !args.includes('--no-watch');
 // A first TestFlight build before the server and RevenueCat exist: skips those two checks (the app then shows server features as
 // unavailable and sells nothing). Never for a build people pay for.
 const withoutKeys = args.includes('--without-keys');

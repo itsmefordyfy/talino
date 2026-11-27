@@ -87,3 +87,6 @@ The network computes how many frames each phoneme gets but the stock `kokoro-v1.
 - `.venv/bin/python -m unittest test_word_timing` checks the phoneme-to-word matching with a stand-in engine.
 - Host the changed timing files with `upload-supabase.mjs` (a file whose size changed is sent again).
 Format: `{ "v": 1, "hash", "duration", "segments": [[start, end]…], "words": [[t, t…]…], "speed": 1.1 }`; `words[i]` has one start per `\S+` word of segment `i`'s text. The app ignores `words` that are malformed and falls back to estimating the word from its length.
+
+## Pronunciation (2026-11-19)
+`pronunciation.py` (`for_speech`) respells a few written terms for speech only, applied to each sentence in `generate.py`; the lesson text, its hash and the word count per sentence never change, so existing timing files stay valid. Added after Kokoro read FAQ as "fack", ROI as "roy" and "9 AM" as the word "am". Add a rule there (and a test in `test_pronunciation.py`) when a term sounds wrong; check how Kokoro hears a word with `Kokoro(...).tokenizer.phonemize(word, 'en-us')`. Changing a rule means recording the lessons that contain the term again.

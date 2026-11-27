@@ -33,6 +33,13 @@ export const RELEASE_NOTES: Readonly<Record<string, readonly ReleaseNote[]>> = {
     { id: 'ipad', icon: 'tablet_mac' },
     { id: 'backup', icon: 'cloud_sync' },
   ],
+  '1.1': [
+    { id: 'dataAnalytics', icon: 'monitoring' },
+    { id: 'lessonCharts', icon: 'bar_chart' },
+    { id: 'goalCard', icon: 'timer' },
+    { id: 'otherApps', icon: 'apps' },
+    { id: 'newLook', icon: 'face' },
+  ],
 };
 
 /** The notes for a version, or an empty list when it has none to announce. */

@@ -8,8 +8,10 @@ import { CoverInk, CoverPalettes, Radius, Spacing } from '@/constants/theme';
 import { coverFor } from '../lib/covers';
 import { CoverSceneArt, SCENE_BOX } from './cover-scenes';
 
-/** Every pose is a square whose drawing stops this far above its bottom edge (12 of 310 px). */
-const POSE_BOTTOM_GAP = 12 / 310;
+/** Every pose is a square whose drawing stops this far above its bottom edge (about 5%: the 2026-11-27 art, cropped with a small margin). */
+const POSE_BOTTOM_GAP = 0.05;
+/** The mascot's square, as a share of the cover's height (the figure is about 90% of it, so it stays inside the cover with a little air above). */
+const POSE_SCALE = 0.98;
 
 export type CourseCoverProps = {
   course: { id: string; kind: string };
@@ -30,7 +32,7 @@ export function CourseCover({ course, height, corners = 'top', transparent = fal
   const art = coverFor(course);
   const sceneHeight = Math.round(height * 0.8);
   const sceneWidth = Math.round((sceneHeight * SCENE_BOX.width) / SCENE_BOX.height);
-  const poseSize = Math.round(height * 1.16);
+  const poseSize = Math.round(height * POSE_SCALE);
   const content = (
     <>
       <Svg style={StyleSheet.absoluteFill}>

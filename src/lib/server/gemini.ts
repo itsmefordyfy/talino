@@ -13,10 +13,13 @@
  */
 
 /**
- * Tried in order while one is busy or at its limit: each model has its own quota at Google.
- * Cheapest first. Pinned names (Pawfetti's), so the bill can't jump when Google moves an alias.
+ * Tried in order while one is busy, at its limit or not served: each model has its own quota at Google.
+ * Best first (owner's request, 2026-11-22: "use the best one, and if it's already at its quota or limit, use the cheapest ones or
+ * other model backups"), then down to the lite models. Pinned names, so the bill can't jump when Google moves an alias.
+ * `gemini-3.8-flash` is the newest Flash the owner's other apps (CarMind) list; it has not been called from Talino, which is why a
+ * model Google doesn't serve (404) passes the question on instead of ending the request.
  */
-const DEFAULT_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /** One Gemini request may take at most this long; the whole answer must fit in TOTAL_BUDGET_MS. */
@@ -120,7 +123,8 @@ async function callModel(apiKey: string, model: string, body: Record<string, unk
   };
 }
 
-const isBusy = (status: number) => status === 429 || status === 503 || status === 500 || status === TIMED_OUT;
+// 404: the model name isn't served (to this key or any more): the next one in the chain answers instead.
+const isBusy = (status: number) => status === 429 || status === 503 || status === 500 || status === 404 || status === TIMED_OUT;
 
 export type CallOptions = {
   /**
@@ -152,13 +156,13 @@ export async function callGemini(apiKey: string, body: Record<string, unknown>, 
 }
 
 /**
- * The two model tiers of a model comparison: the first and the last of the chain (it is ordered cheapest first), or exactly two names in
+ * The two model tiers of a model comparison: the last (the cheapest) and the first (the best) of the chain (it is ordered best first), or exactly two names in
  * LAB_COMPARE_MODELS when the owner wants to choose. Null when there is only one distinct model, because two runs of one model are not a comparison.
  */
 export function compareModels(): { small: string; large: string } | null {
   const chosen = (process.env.LAB_COMPARE_MODELS ?? '').split(',').map((model) => model.trim()).filter((model) => /^[\w.-]{3,80}$/.test(model));
   const chain = modelChain();
-  const [small, large] = chosen.length === 2 ? chosen : [chain[0], chain[chain.length - 1]];
+  const [small, large] = chosen.length === 2 ? chosen : [chain[chain.length - 1], chain[0]];
   return small && large && small !== large ? { small, large } : null;
 }
 

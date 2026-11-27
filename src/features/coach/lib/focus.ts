@@ -5,6 +5,7 @@ import { AI_AGENTS_COURSE_ID, AI_AGENTS_TEACHING_INSTRUCTIONS, isAiAgentsProject
 import { AI_AUTOMATION_COURSE_ID, AI_AUTOMATION_TEACHING_INSTRUCTIONS, isAiAutomationProject } from './ai-automation';
 import { ARCHITECTURE_ASSISTANT_INSTRUCTIONS, ARCHITECTURE_COURSE_ID, ARCHITECTURE_TEACHING_INSTRUCTIONS, isArchitectureProject } from './architecture';
 import { CODE_TEACHING_COURSES, CODE_TEACHING_INSTRUCTIONS } from './code-course';
+import { DATA_ANALYTICS_COURSE_ID, DATA_ANALYTICS_TEACHING_INSTRUCTIONS, isDataAnalyticsProject } from './data-analytics';
 import { DSA_COURSE_ID, DSA_TEACHING_INSTRUCTIONS } from './dsa-course';
 import { describeLabActivity, describeWorkflowActivity, GEN_AI_COURSE_ID, GEN_AI_TEACHING_INSTRUCTIONS, isGenAiProject } from './gen-ai';
 import { INTERNATIONAL_CLIENTS_COURSE_ID, INTERNATIONAL_CLIENTS_TEACHING_INSTRUCTIONS, isInternationalClientsProject } from './international-clients';
@@ -124,6 +125,9 @@ function lessonText(lesson: Lesson, max: number): string {
       case 'table':
         lines.push(`(table: ${block.headers.join(' | ')})`);
         break;
+      case 'chart':
+        lines.push(`(${block.kind} chart: ${block.title}) ${block.summary}`);
+        break;
       case 'demo':
         // Said plainly so the coach never treats the example as something a real model produced.
         lines.push(`(an "AI in Action" illustration written by the course, not a real model's output) The example asks: ${clip(stripInline(block.prompt).replace(/\s+/g, ' '), 200)} The example answer: ${clip(stripInline(block.output).replace(/\s+/g, ' '), 300)} What to notice: ${clip(stripInline(block.notice).replace(/\s+/g, ' '), 200)}`);
@@ -172,13 +176,14 @@ export function describeFocus(focus: CoachFocus | null | undefined): string[] {
       isArchitectureProject(project.id) ? ARCHITECTURE_TEACHING_INSTRUCTIONS : '',
       isAiAutomationProject(project.id) ? AI_AUTOMATION_TEACHING_INSTRUCTIONS : '',
       isAiAgentsProject(project.id) ? AI_AGENTS_TEACHING_INSTRUCTIONS : '',
+      isDataAnalyticsProject(project.id) ? DATA_ANALYTICS_TEACHING_INSTRUCTIONS : '',
     ].filter(Boolean);
   }
   const found = findLesson(focus.lessonId);
   if (!found) return [];
   const { course, lesson } = found;
   const header = lessonHeader(lesson, course.title);
-  const teachCode = course.id === DSA_COURSE_ID ? [DSA_TEACHING_INSTRUCTIONS] : course.id === SOFT_SKILLS_COURSE_ID ? [SOFT_SKILLS_TEACHING_INSTRUCTIONS] : course.id === INTERNATIONAL_CLIENTS_COURSE_ID ? [INTERNATIONAL_CLIENTS_TEACHING_INSTRUCTIONS] : course.id === PRODUCTIVITY_COURSE_ID ? [PRODUCTIVITY_TEACHING_INSTRUCTIONS] : course.id === GEN_AI_COURSE_ID ? [GEN_AI_TEACHING_INSTRUCTIONS] : course.id === ARCHITECTURE_COURSE_ID ? [ARCHITECTURE_TEACHING_INSTRUCTIONS] : course.id === AI_AUTOMATION_COURSE_ID ? [AI_AUTOMATION_TEACHING_INSTRUCTIONS] : course.id === AI_AGENTS_COURSE_ID ? [AI_AGENTS_TEACHING_INSTRUCTIONS] : CODE_TEACHING_COURSES.has(course.id) ? [CODE_TEACHING_INSTRUCTIONS] : [];
+  const teachCode = course.id === DSA_COURSE_ID ? [DSA_TEACHING_INSTRUCTIONS] : course.id === SOFT_SKILLS_COURSE_ID ? [SOFT_SKILLS_TEACHING_INSTRUCTIONS] : course.id === INTERNATIONAL_CLIENTS_COURSE_ID ? [INTERNATIONAL_CLIENTS_TEACHING_INSTRUCTIONS] : course.id === PRODUCTIVITY_COURSE_ID ? [PRODUCTIVITY_TEACHING_INSTRUCTIONS] : course.id === GEN_AI_COURSE_ID ? [GEN_AI_TEACHING_INSTRUCTIONS] : course.id === ARCHITECTURE_COURSE_ID ? [ARCHITECTURE_TEACHING_INSTRUCTIONS] : course.id === AI_AUTOMATION_COURSE_ID ? [AI_AUTOMATION_TEACHING_INSTRUCTIONS] : course.id === AI_AGENTS_COURSE_ID ? [AI_AGENTS_TEACHING_INSTRUCTIONS] : course.id === DATA_ANALYTICS_COURSE_ID ? [DATA_ANALYTICS_TEACHING_INSTRUCTIONS] : CODE_TEACHING_COURSES.has(course.id) ? [CODE_TEACHING_INSTRUCTIONS] : [];
 
   if (focus.kind === 'lesson') {
     const objectives = lesson.intro?.objectives ?? [];

@@ -20,6 +20,7 @@ import { useAccess } from '@/features/store';
 import { requestNotificationPermission } from '@/features/notifications';
 import { dailyMinutesChanged, dailyReminderTimeChanged, dailyReminderToggled, focusCourseChanged, goalChanged, homeCourseChosen, languageChanged, learnerNameChanged, onboardingFinished, reminderDaysChanged, selectDailyReminder, selectCompanion, selectDailyReminderTime, selectLanguage, selectLearnerName } from '@/features/settings/settings-slice';
 import { useLocalized } from '@/hooks/use-strings';
+import { track, trackOnce } from '@/lib/analytics';
 import { isLanguage, LANGUAGE_LABELS, SHOWN_LANGUAGES } from '@/lib/i18n';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
@@ -83,6 +84,8 @@ export function OnboardingFlow() {
     const base: LearnerProfile = stored ?? { experience: null, goals: [], interests: [], styles: [], dailyMinutes: null, days: [], timeOfDay: null, weeklyGoal: null, assessment: null, plan: null };
     setDraft(base);
     setStep(stored ? Math.min(stored.step, STEPS.length - 1) : 0);
+    // The welcome is on screen: once per install, even when the learner left and came back.
+    trackOnce('onboarding_started');
   }, [isPending, stored]);
 
   if (step === null || draft === null) return <LoadingState />;
@@ -132,6 +135,7 @@ export function OnboardingFlow() {
     advance();
   };
   const skip = () => {
+    track('onboarding_step_skipped', { step: id });
     advance();
   };
 
@@ -142,9 +146,11 @@ export function OnboardingFlow() {
     setAsking(false);
     dispatch(dailyReminderToggled(granted));
     setDenied(!granted);
+    track('onboarding_reminders', { choice: granted ? 'allowed' : 'denied' });
     if (granted) advance();
   };
   const declineNotifications = () => {
+    track('onboarding_reminders', { choice: 'not_now' });
     dispatch(dailyReminderToggled(false));
     advance();
   };
@@ -156,6 +162,7 @@ export function OnboardingFlow() {
     dispatch(focusCourseChanged(chosenId ?? plan?.firstStep.courseId ?? plan?.startCourse.id ?? 'starter'));
     // Home's Active Course is the one the learner picked here (its first lesson is free even when the course isn't theirs yet), not whatever the plan fell back to.
     if (chosenId) dispatch(homeCourseChosen(chosenId));
+    track('onboarding_completed', { goal_count: done.goals.length, experience: done.experience, chose_paid_course: showPaywall });
     dispatch(onboardingFinished());
     // The tabs replace this screen as soon as the flag is set, and the learner lands on Home, their journey, where the first step is
     // waiting (owner, 2026-11-16: "after the onboarding the user should be brought to the home screen"; the first lesson used to open over it).

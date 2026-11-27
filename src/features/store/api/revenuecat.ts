@@ -8,7 +8,7 @@ import { ALL_ACCESS_ENTITLEMENT, OFFERING_ID } from '../lib/catalog';
 import { ANDROID_PACKAGE, REVENUECAT_API_KEY, STORE_SUBSCRIPTIONS_URL } from '../lib/keys';
 import { deviceStore, playReplacement } from '../lib/plan-change';
 import { planKindFor } from '../lib/plans';
-import { ManageSubscriptionError, PurchaseCancelledError, PurchasePendingError, type CustomerInfo, type StoreItem, type SubscriptionStore } from '../types';
+import { ManageSubscriptionError, PurchaseCancelledError, PurchaseFailedError, PurchasePendingError, type CustomerInfo, type StoreItem, type SubscriptionStore } from '../types';
 import type { PurchasesService } from './purchases';
 
 /** RevenueCat behind `PurchasesService`; SDK objects are mapped to the app's types here, at the boundary. */
@@ -34,6 +34,27 @@ function configure(): void {
     configured = true;
   } catch (error) {
     reportError(error, 'purchases', { step: 'configure' });
+  }
+}
+
+const ANALYTICS_LINK_KEY = 'revenuecat:posthog-user:v1';
+
+/**
+ * Tells RevenueCat which PostHog person this install is (the `$posthogUserId` attribute its server-side PostHog integration reads, so
+ * renewals, cancellations and expirations land on the same person as the app's events), or clears it with null while analytics are off.
+ * Best effort: a failure never touches purchases, and an unchanged value isn't sent again. UNVERIFIED end to end.
+ */
+export async function setAnalyticsUserId(id: string | null): Promise<void> {
+  configure();
+  if (!configured) return;
+  try {
+    const last = Storage.getItemSync(ANALYTICS_LINK_KEY);
+    if (last === id) return;
+    await Purchases.setAttributes({ $posthogUserId: id });
+    if (id) Storage.setItemSync(ANALYTICS_LINK_KEY, id);
+    else Storage.removeItemSync(ANALYTICS_LINK_KEY);
+  } catch (error) {
+    reportError(error, 'purchases', { step: 'link_analytics' });
   }
 }
 
@@ -96,7 +117,7 @@ function toAppError(error: unknown): unknown {
   if (code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return new PurchaseCancelledError();
   if (code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return new PurchasePendingError();
   reportError(error, 'purchases', { code: String(code ?? 'unknown') });
-  return error;
+  return new PurchaseFailedError(code === undefined ? null : String(code), error);
 }
 
 async function getCustomerInfo(): Promise<CustomerInfo> {

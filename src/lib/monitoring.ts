@@ -38,6 +38,16 @@ export function initMonitoring() {
 /** The part of the app an error came from, as a `feature` tag to filter by in Sentry. */
 export type Feature = 'app' | 'courses' | 'coach' | 'career' | 'certificates' | 'portfolio' | 'purchases' | 'notifications' | 'classes' | 'companion' | 'interview' | 'practice' | 'goal-activity';
 
+const reportListeners = new Set<() => void>();
+
+/** Told each time a caught error is reported (never with the error itself): the rating prompt stays away from someone having a bad time. */
+export function onReportedError(listener: () => void): () => void {
+  reportListeners.add(listener);
+  return () => {
+    reportListeners.delete(listener);
+  };
+}
+
 /**
  * Reports an error the app recovered from (the screen shows a message or carries on), tagged with its feature. `extra` holds
  * short, non-personal facts (an error code, a step), never what the learner typed. Development builds log it as well (Sentry is
@@ -46,6 +56,7 @@ export type Feature = 'app' | 'courses' | 'coach' | 'career' | 'certificates' | 
 export function reportError(error: unknown, feature: Feature, extra?: Record<string, unknown>): void {
   if (__DEV__) console.warn(`[${feature}]`, error instanceof Error ? error.message : String(error), extra ?? '');
   Sentry.captureException(error instanceof Error ? error : new Error(String(error)), { tags: { feature }, extra });
+  for (const listener of reportListeners) listener();
 }
 
 export { Sentry };

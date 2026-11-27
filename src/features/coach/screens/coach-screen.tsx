@@ -14,12 +14,13 @@ import { HeaderControl } from '@/components/ui/header-control';
 import type { MaterialSymbolName } from '@/components/ui/material-symbols';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { getCourse } from '@/features/courses';
 import { selectLearnerName } from '@/features/settings/settings-slice';
 import { openPaywall, useAccess } from '@/features/store';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useLanguage, useLocalized } from '@/hooks/use-strings';
+import { useTheme } from '@/hooks/use-theme';
 import { useAppSelector } from '@/store/hooks';
 
 import { Composer } from '../components/composer';
@@ -83,6 +84,7 @@ type ChatViewProps = { chatId: string | null; mode: string; prompt: string; focu
 
 function ChatView({ chatId, mode: initialMode, prompt, focus, onNewChat }: ChatViewProps) {
   const strings = useLocalized(coachStrings);
+  const theme = useTheme();
   const language = useLanguage();
   const name = useAppSelector(selectLearnerName);
   const chat = useCoachChat({ chatId, mode: initialMode, focus });
@@ -113,6 +115,15 @@ function ChatView({ chatId, mode: initialMode, prompt, focus, onNewChat }: ChatV
       )}
       {!online && <OfflineNotice feature={strings.title} meanwhile={strings.offlineMeanwhile} />}
       {/* At the chat limit the limit card is the way forward, so there is no message box to type into (owner, 2026-11-16). */}
+      {/* Free's chats are used: the same bar as Ulamin, CarMind, Pawfetti and Bubblie, a sentence on a soft tint with the way forward beside it (owner, 2026-11-21). Pro's fair-use pause keeps the card in the chat. */}
+      {limitReached && quota?.plan !== 'pro' && (
+        <View style={[styles.spent, { backgroundColor: theme.primarySoft }]} accessibilityLiveRegion="polite">
+          <ThemedText type="secondary" style={styles.flex}>
+            {strings.limitBar(returnsAt)}
+          </ThemedText>
+          <Button title={strings.seeCourses} size="small" onPress={() => void openPaywall('tali')} />
+        </View>
+      )}
       {!limitReached && <Composer placeholder={strings.placeholder} sendLabel={strings.send} initialText={prompt} disabled={!online || chat.pending !== null || roleLocked} onSend={(text) => void chat.send(text)} />}
     </View>
   );
@@ -167,7 +178,7 @@ function ChatView({ chatId, mode: initialMode, prompt, focus, onNewChat }: ChatV
         <MessageBubble key={index} role={turn.role} text={turn.text} />
       ))}
       {chat.pending !== null && <ThinkingBubble label={strings.thinking} />}
-      {limitReached && (
+      {limitReached && quota?.plan === 'pro' && (
         <Card>
           <View style={styles.limitHead}>
             <Tali size={96} mood="tired" />
@@ -176,9 +187,8 @@ function ChatView({ chatId, mode: initialMode, prompt, focus, onNewChat }: ChatV
             </ThemedText>
           </View>
           <ThemedText type="body" themeColor="textSecondary" style={styles.cardBody}>
-            {quota?.plan === 'pro' ? strings.fairUseBody(returnsAt) : strings.limitBody(returnsAt)}
+            {strings.fairUseBody(returnsAt)}
           </ThemedText>
-          {quota?.plan !== 'pro' && <Button title={strings.seeCourses} onPress={() => void openPaywall('tali')} />}
         </Card>
       )}
       {chat.error && chat.error.code !== 'chat_limit' && (
@@ -195,6 +205,14 @@ function ChatView({ chatId, mode: initialMode, prompt, focus, onNewChat }: ChatV
 const styles = StyleSheet.create({
   footer: {
     gap: Spacing.one,
+  },
+  spent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Radius.large,
+    borderCurve: 'continuous',
   },
   allowance: {
     flexDirection: 'row',

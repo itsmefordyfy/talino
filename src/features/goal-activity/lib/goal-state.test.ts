@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 
-import { GOAL_ACTIVITY_TEXT, goalActivityProps, goalProgress, MIN_UPDATE_INTERVAL_MS, nextMidnight, shouldUpdateActivity, snapshotOf, wantsGoalActivity } from './goal-state';
+import { coachArtName, GOAL_ACTIVITY_TEXT, goalActivityProps, goalProgress, MIN_UPDATE_INTERVAL_MS, nextMidnight, shouldUpdateActivity, snapshotOf, wantsGoalActivity } from './goal-state';
 
 const MIN = 60_000;
 
@@ -57,8 +57,17 @@ describe('goalActivityProps', () => {
     expect(at(5, 5 * MIN)).toMatchObject({ value: 'Done', caption: '', headline: 'Goal complete. Nicely done.', progressText: '5 of 5 min', reached: true });
   });
 
-  test('the coach picture is passed through', () => {
-    expect(goalActivityProps(goalProgress(5, 0), 'file:///x.webp').image).toBe('file:///x.webp');
+  test('the coach picture name is passed through', () => {
+    expect(goalActivityProps(goalProgress(5, 0), 'coach-tali-going').image).toBe('coach-tali-going');
+  });
+});
+
+describe('coachArtName', () => {
+  test('names the widget asset-catalog picture for each coach and pose', () => {
+    expect(coachArtName('tali', false)).toBe('coach-tali-going');
+    expect(coachArtName('tali', true)).toBe('coach-tali-done');
+    expect(coachArtName('tala', false)).toBe('coach-tala-going');
+    expect(coachArtName('tala', true)).toBe('coach-tala-done');
   });
 });
 

@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { OfflineNotice } from '@/components/offline-notice';
@@ -11,6 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { SkeletonBlock } from '@/components/ui/skeleton';
 import { Spacing } from '@/constants/theme';
 import { useLocalized, useStrings } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { celebrateProAfterClose } from '@/lib/pro-celebration';
 
 import { usesMockStore } from '../api/purchases';
@@ -38,6 +40,9 @@ export function PaywallScreen() {
   const common = useStrings();
   const { reason: reasonParam } = useLocalSearchParams<{ reason?: string }>();
   const reason = paywallReason(reasonParam);
+  useEffect(() => {
+    track('paywall_viewed', { reason });
+  }, [reason]);
   const headline = strings.headlines[reason];
   const manage = useManageSubscription();
   const { items, customer, online, access, purchase, restore, plans, selected, select: setSelectedId, unavailable, busy, message, setMessage, subscribe, doRestore } = useSubscribe({

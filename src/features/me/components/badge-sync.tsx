@@ -17,6 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTones } from '@/hooks/use-tones';
 import { useViewport } from '@/hooks/use-viewport';
 import { reportError } from '@/lib/monitoring';
+import { useRegisterOverlay } from '@/lib/overlay-signal';
 
 import { readTrackerCounts } from '../api/career-counts';
 import { meStrings } from '../strings';
@@ -65,6 +66,8 @@ export function BadgeSync() {
   const unseen = learning.badges.filter((badge) => badge.seen === 0);
   const definitions = new Map(badgeDefinitions(COURSES, language).map((badge) => [badge.id, badge]));
   const first = unseen.map((badge) => definitions.get(badge.badge_id)).find((badge) => !!badge);
+  // The rating prompt never opens on top of the new-badge card.
+  useRegisterOverlay(!!first);
   if (!first) return null;
   const tone = tones[first.tone];
   const line = badgeLine({ title: first.title, name, language });

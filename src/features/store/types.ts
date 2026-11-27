@@ -54,6 +54,16 @@ export class PurchasePendingError extends Error {
   }
 }
 
+/** Any other purchase failure, with RevenueCat's error code (a string such as "8") so the paywall can tell failures apart. */
+export class PurchaseFailedError extends Error {
+  readonly code: string | null;
+  constructor(code: string | null, cause?: unknown) {
+    super(`Purchase failed (code ${code ?? 'unknown'})${cause instanceof Error ? `: ${cause.message}` : ''}`);
+    this.name = 'PurchaseFailedError';
+    this.code = code;
+  }
+}
+
 /** Why the store's own subscription page couldn't be opened from this phone. */
 export type ManageSubscriptionReason = 'none' | 'granted' | 'other_store' | 'failed';
 

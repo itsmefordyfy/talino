@@ -6,3 +6,4 @@ export { useBackupAccess } from './hooks/use-backup-access';
 export { BackupScreen } from './screens/backup-screen';
 export { backupStrings } from './strings';
 export { BACKUP_EXTENSION } from './lib/format';
+export { useFirstLookSettled } from './lib/first-look';

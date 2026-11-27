@@ -10,6 +10,7 @@
 import type { Language } from '@/lib/language';
 
 import type { Lesson, LessonBlock } from '../content/types';
+import { chartNarration } from './chart-rules';
 import { splitLesson } from './lesson-structure';
 import { parseInline, stripInline, type InlinePart, type OutlineSection } from './plain-text';
 import { speechPhrases, type SpeechPhrases } from './speech-phrases';
@@ -180,6 +181,9 @@ function addBlock(into: Draft[], block: LessonBlock, unit: string, say: SpeechPh
     case 'diagram':
     case 'visual':
       addWhole(into, unit, block.caption ? say.diagramWithCaption(stripInline(block.caption)) : say.diagram);
+      break;
+    case 'chart':
+      addWhole(into, unit, chartNarration(block));
       break;
     case 'version':
       addWhole(into, unit, say.version(block.checked), { pause: 'sentence' });

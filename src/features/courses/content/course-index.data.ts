@@ -1183,5 +1183,48 @@ export const COURSE_INDEX_DATA: readonly CourseIndexEntry[] = [
         "title": "Capstone: Build Your Own AI Agent"
       }
     ]
+  },
+  {
+    "id": "data-analytics-bi",
+    "kind": "standard",
+    "title": "Data Analytics and Business Intelligence with AI",
+    "projects": [
+      {
+        "id": "data-analytics-bi-p1",
+        "title": "Clean a Sales Dataset"
+      },
+      {
+        "id": "data-analytics-bi-p2",
+        "title": "Analyse a Sales Spreadsheet"
+      },
+      {
+        "id": "data-analytics-bi-p3",
+        "title": "Analyse a Dataset With an AI Assistant"
+      },
+      {
+        "id": "data-analytics-bi-p4",
+        "title": "Sales Performance Report"
+      },
+      {
+        "id": "data-analytics-bi-p5",
+        "title": "Business Performance Dashboard"
+      },
+      {
+        "id": "data-analytics-bi-p6",
+        "title": "Sales Forecast"
+      },
+      {
+        "id": "data-analytics-bi-p7",
+        "title": "Business Recommendations"
+      },
+      {
+        "id": "data-analytics-bi-p8",
+        "title": "Automated Weekly Reporting Workflow"
+      },
+      {
+        "id": "data-analytics-bi-p9",
+        "title": "Capstone: A Business Intelligence Report"
+      }
+    ]
   }
 ];

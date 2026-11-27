@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { track } from '@/lib/analytics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
 
@@ -65,6 +66,7 @@ export function usePromptLab({ lab, courseId, lessonId, projectId, onComplete }:
     const runNumber = runsDone + 1;
     try {
       const result = await runMutation.mutateAsync({ sessionId, lab, runNumber, prompts: prompts.map((prompt) => prompt.trim()), courseId, lessonId, projectId });
+      track('prompt_lab_run', { run_number: runNumber });
       setLive({ run: result, runNumber });
     } catch (error) {
       const found = problemFrom(error);

@@ -1,5 +1,6 @@
 import AppTabs from '@/components/app-tabs';
 import { FloatingTaliButton } from '@/components/tab-bar/floating-tali-button';
+import { useFirstLookSettled } from '@/features/backup';
 import { OnboardingFlow } from '@/features/onboarding';
 import { selectOnboarded } from '@/features/settings/settings-slice';
 import { useAppSelector } from '@/store/hooks';
@@ -11,6 +12,9 @@ import { useAppSelector } from '@/store/hooks';
  */
 export default function TabLayout() {
   const onboarded = useAppSelector(selectOnboarded);
+  const settled = useFirstLookSettled();
+  // The splash is still up until the first look for a backup settles, so nothing is drawn meanwhile (a restored learner never sees the welcome).
+  if (!onboarded && !settled) return null;
   if (!onboarded) return <OnboardingFlow />;
   return (
     <>

@@ -230,7 +230,7 @@ describe('prompt lab route', () => {
   describe('comparison of models', () => {
     const models = (body: Record<string, unknown> = {}) => run({ itemId: LAB_COMPARE_MODELS.id, ...body });
 
-    test('runs the same prompt on the first and the last model of the chain, each pinned, and names which answered', async () => {
+    test('runs the same prompt on the cheapest and the best model of the chain, each pinned, and names which answered', async () => {
       queue(gemini('Short blurb.'), gemini('Longer blurb with more words.'));
       const response = await models();
       expect(response.status).toBe(200);
@@ -238,7 +238,7 @@ describe('prompt lab route', () => {
       expect(result.outputs.map((output) => output.label)).toEqual(['A', 'B']);
       const urls = [urlOf(0), urlOf(1)];
       expect(urls.some((url) => url.includes('gemini-3.1-flash-lite:'))).toBe(true);
-      expect(urls.some((url) => url.includes('gemini-3.6-flash:'))).toBe(true);
+      expect(urls.some((url) => url.includes('gemini-3.8-flash:'))).toBe(true);
       expect(new Set(result.outputs.map((output) => output.model)).size).toBe(2);
       expect(sent(0).contents[0].parts[0].text).toBe(sent(1).contents[0].parts[0].text);
       expect(result.outputs.every((output) => output.tokens.input === 10 && typeof output.latencyMs === 'number')).toBe(true);

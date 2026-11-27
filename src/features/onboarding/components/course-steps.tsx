@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Tali } from '@/components/brand/tali';
@@ -17,6 +17,7 @@ import { localizedCourse } from '@/features/courses/lib/localization';
 import { LEGAL, PlanPicker, ProFeatureList, storeStrings, useSubscribe, type CustomerInfo, type SubscribeMessage } from '@/features/store';
 import { useLanguage, useLocalized } from '@/hooks/use-strings';
 import { useTheme } from '@/hooks/use-theme';
+import { track } from '@/lib/analytics';
 import { tapFeedback } from '@/lib/haptics';
 import { celebratePro } from '@/lib/pro-celebration';
 
@@ -131,6 +132,9 @@ export function PaywallStep({ courseId, header, onDone }: PaywallStepProps) {
   const strings = useLocalized(storeStrings);
   const extra = useLocalized(onboardingCourseStrings);
   const course = useCourse(courseId);
+  useEffect(() => {
+    track('paywall_viewed', { reason: 'onboarding' });
+  }, []);
   const sub = useSubscribe({
     onPurchased: (info: CustomerInfo) => {
       if (info.allAccess) celebratePro();

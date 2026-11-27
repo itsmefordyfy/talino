@@ -5,32 +5,31 @@ import { selectCompanion } from '@/features/settings/settings-slice';
 import { useAppSelector } from '@/store/hooks';
 
 /**
- * Tali's poses, from the owner's official character sheet (2026-11-14, the third and current one): a young
- * developer with wavy purple hair and round glasses, in a violet hoodie with headphones, at a desk with a
- * laptop, a mug and a plant. Each file is cut from `docs/brand/tali-sheet.png` by `scripts/tali-poses.py`
- * (the edge given the art's own colour and a smooth, anti-aliased alpha so no pale fringe shows on dark
- * screens, then enlarged 3x so it stays crisp at hero sizes) and named after the label printed under it. All
- * twenty share one square (310 sheet px, saved at 930 px), centred on the body and standing on one baseline,
- * so changing the expression never makes Tali jump.
+ * Tali's poses (2026-11-27, the fourth look; replaces the character-sheet art of 2026-11-14): a young developer with short wavy purple
+ * hair and round glasses in a violet hoodie, at a desk with an open laptop (the Talino logo on its lid), a plant and a mug. Each file is
+ * a Gemini image (`gemini-3-pro-image`) edited from the approved "happy" picture (`docs/brand/tali-happy.png`) by
+ * `scripts/mascot/make-poses.py`, then `scripts/mascot/cutout.py` makes the white background transparent (the edge given the art's own
+ * colour, so no pale halo shows on dark screens) and crops every pose to one shared square, so changing the expression never makes
+ * Tali jump. Lossless WebP, 1024 px, named after the mood.
  *
  * - `happy`: an open hand and a smile; the default, welcomes.
  * - `excited`: fists up, laughing; a right answer, a good result.
  * - `curious`: a hand on the chin and a question mark; questions, empty screens.
  * - `thinking`: looking up, hand on the chin; Tali writing an answer, weighing something.
  * - `surprised`: an open mouth and exclamation marks.
- * - `confident`: a wink and a pointing hand; the store, tips.
- * - `focused`: a frown at the laptop; heads-down work.
- * - `coding`: typing, with a code bubble.
+ * - `confident`: arms crossed, a calm smirk; the store, tips.
+ * - `focused`: eyes on the laptop, typing; heads-down work.
+ * - `coding`: typing, with floating code symbols.
  * - `learning`: reading a book; nothing started yet.
  * - `explaining`: an open hand and a speech bubble; hints, suggestions, "ask Tali".
- * - `teaching`: pointing at a code board.
+ * - `teaching`: pointing at a small chart board.
  * - `celebrating`: both fists in the air; a passed quiz, a new badge.
  * - `encouraging`: a thumbs up; try again, keep going.
- * - `supportive`: a heart made with both hands; invites, thanks.
+ * - `supportive`: both hands open and a small heart; invites, thanks.
  * - `determined`: a fist and a flame; work that needs another pass.
  * - `tired`: a yawn; a limit reached for today.
  * - `confused`: scratching the head; a wrong answer.
- * - `proud`: arms crossed, eyes closed; a passed review.
+ * - `proud`: a hand on the chest, eyes closed and a gold star; a passed review.
  * - `inspired`: a light bulb; ideas, interests.
  * - `accomplished`: holding a trophy; a finished course.
  */
@@ -58,9 +57,9 @@ const POSES = {
 } as const;
 
 /**
- * Tala, the female version of the coach (owner's second character sheet, 2026-11-14, `docs/brand/tala-sheet.png`): the same twenty poses
- * cut by the same script into `assets/images/tala`, on a 328 px canvas, saved at 984 px (her hair is taller and wider than Tali's). The learner picks
- * Tali or Tala in the welcome (`settings.companion`).
+ * Tala, the female version of the coach: the same scene and the same twenty poses in `assets/images/tala` (long wavy purple hair, round
+ * glasses, one pair of headphones around her neck), made the same way from `docs/brand/tala-happy.png`. The learner picks Tali or Tala in
+ * the welcome (`settings.companion`).
  */
 const TALA_POSES: Record<TaliMood, number> = {
   happy: require('@/assets/images/tala/happy.webp'),
@@ -91,19 +90,14 @@ export type TaliMood = keyof typeof POSES;
 export const TALI_MOODS = Object.keys(POSES) as TaliMood[];
 
 /**
- * Rows of empty canvas above the tallest pose (of 310): `tight` crops them away. `scripts/tali-poses.py` checks that no pose
- * reaches above this line, so a taller new pose fails the script instead of being clipped.
+ * `tight` draws the picture in a box this much of `size` tall (the picture is square and fitted whole). The old art had empty canvas above
+ * the figure that `tight` cropped away; the 2026-11-27 pictures fill their square, so nothing is cropped and the box is just shorter.
  */
-export const TIGHT_CROP_TOP = 80;
-/** Each coach's square canvas and the rows of empty canvas above her or his tallest pose (what `tight` crops away). */
-const CANVAS: Record<CompanionId, { side: number; cropTop: number }> = {
-  tali: { side: 310, cropTop: TIGHT_CROP_TOP },
-  tala: { side: 328, cropTop: 104 },
-};
+const TIGHT_HEIGHT = 0.88;
 
 export type TaliProps = {
   size?: number;
-  /** Drops the empty space above the figure (the picture is `size` wide and about three-quarters as tall), for heroes and empty states where the gap looks like dead space. */
+  /** A slightly shorter box (the figure is `size * 0.88` across, fitted whole, nothing cropped), for heroes and empty states where a full square leaves dead space. */
   tight?: boolean;
   mood?: TaliMood;
   /** Which coach to draw; by default the one the learner chose (`settings.companion`). The welcome passes one to show both. */
@@ -121,10 +115,7 @@ export function Tali({ size = 64, mood = 'happy', tight = false, companion, acce
   const who = companion ?? chosen;
   const source = who === 'tala' ? TALA_POSES[mood] : POSES[mood];
   if (tight) {
-    // The cropped rows are transparent, so `cover` aligned to the bottom only removes air; nothing of the figure is cut.
-    const { side, cropTop } = CANVAS[who];
-    const height = Math.round((size * (side - cropTop)) / side);
-    return <Image source={source} style={{ width: size, height }} contentFit="cover" contentPosition="bottom" accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} />;
+    return <Image source={source} style={{ width: size, height: Math.round(size * TIGHT_HEIGHT) }} contentFit="contain" contentPosition="bottom" accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} />;
   }
   return <Image source={source} style={{ width: size, height: size }} contentFit="contain" accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} />;
 }

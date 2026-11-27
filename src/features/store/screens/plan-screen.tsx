@@ -14,6 +14,7 @@ import { SkeletonBlock } from '@/components/ui/skeleton';
 import { Spacing } from '@/constants/theme';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useLocalized, useStrings } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { successFeedback } from '@/lib/haptics';
 import { reportError } from '@/lib/monitoring';
 
@@ -56,6 +57,7 @@ export function PlanScreen() {
     setMessage(null);
     try {
       const restored = await restore.mutateAsync();
+      track('purchases_restored', { found: restored.entitlements.length > 0 });
       setMessage(restored.entitlements.length > 0 ? { tone: 'success', text: strings.restored } : { tone: 'info', text: strings.nothingToRestore });
     } catch (error) {
       setMessage({ tone: 'warning', text: error instanceof StoreUnavailableError ? strings.unavailable : strings.loadError });

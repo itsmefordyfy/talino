@@ -73,20 +73,25 @@ async function device(kind, url, { x, y, w, h, valign = 'center', rotate = 0, z 
   return { node, left, top, w: ow, h: oh };
 }
 
-// Tali's drawings (../art), cropped to the figure: pixel size of each. Never drawn larger than 1×.
-const TALI_PX = { happy: [819, 646], explaining: [855, 589], celebrating: [790, 566], thinking: [806, 640], coding: [827, 588], confident: [838, 589], learning: [813, 588], proud: [816, 583] };
+// The coaches' drawings (../art, the 2026-11-27 art cropped to the figure): pixel size of each. Never drawn larger than 1×.
+// `happy` is the 2K redraw (Gemini, checked against the approved picture) because the headers draw it large; the others are 1024 px art.
+const TALI_PX = {
+  'tali-happy': [1934, 1937], 'tali-learning': [896, 898], 'tali-proud': [896, 897], 'tali-confident': [896, 899], 'tali-celebrating': [950, 919],
+  'tala-happy': [1936, 1900], 'tala-learning': [882, 865], 'tala-proud': [881, 865], 'tala-confident': [882, 866], 'tala-celebrating': [933, 927],
+};
 
 /**
- * Tali, `height` rem tall at most (capped at the art's own pixel height on this canvas), with the
+ * A coach (`who`: 'tali' or 'tala'), `height` rem tall at most (capped at the art's own pixel height on this canvas), with the
  * bottom edge at `bottom` rem and the left edge at `x` (or centered on `cx`). Returns { left, top, w, h }.
  */
-function tali(pose, { x, cx, bottom, height, flip = false, z = 6 }) {
-  const [pw, ph] = TALI_PX[pose];
+function tali(pose, { x, cx, bottom, height, flip = false, z = 6, who = 'tali' }) {
+  const key = `${who}-${pose}`;
+  const [pw, ph] = TALI_PX[key];
   const h = Math.min(height, (ph * 100) / window.innerWidth);
   const w = (h * pw) / ph;
   const left = cx !== undefined ? cx - w / 2 : x;
   const node = el('img', 'tali', { left: `${left}rem`, top: `${bottom - h}rem`, height: `${h}rem`, width: `${w}rem`, zIndex: z, transform: flip ? 'scaleX(-1)' : '' });
-  node.src = `../art/tali-${pose}.webp`;
+  node.src = `../art/${key}.webp`;
   return { left, top: bottom - h, w, h };
 }
 
@@ -133,4 +138,16 @@ const loadFonts = () => Promise.all(['500', '600', '700', '800'].map((w) => docu
 function ready() {
   const images = [...document.images].map((img) => (img.complete ? Promise.resolve() : new Promise((done) => { img.onload = done; img.onerror = done; })));
   return Promise.all([document.fonts.ready, ...images]).then(() => document.body.setAttribute('data-ready', '1'));
+}
+
+/** A row of small rounded labels (the cover headers' feature chips), wrapped and centered or left-aligned in a box `width` rem wide. */
+function pills(items, { x, y, width, size, align = 'center', gap = 0.9, z = 5 }) {
+  const row = el('div', 'abs', { left: `${x}rem`, top: `${y}rem`, width: `${width}rem`, display: 'flex', flexWrap: 'wrap', gap: `${gap}rem`, justifyContent: align === 'center' ? 'center' : 'flex-start', zIndex: z });
+  for (const label of items) {
+    const chip = document.createElement('span');
+    chip.textContent = label;
+    Object.assign(chip.style, { fontWeight: '700', fontSize: `${size}rem`, lineHeight: '1', color: '#fff', padding: `${size * 0.55}rem ${size * 0.95}rem`, borderRadius: '99rem', background: 'rgba(255,255,255,.16)', border: `${size * 0.07}rem solid rgba(255,255,255,.38)`, whiteSpace: 'nowrap' });
+    row.appendChild(chip);
+  }
+  return row;
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { track } from '@/lib/analytics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
 
@@ -52,6 +53,7 @@ export function useMessageReview({ task, courseId, lessonId, projectId, onComple
     try {
       const review = await reviewMutation.mutateAsync({ sessionId, task, text: text.trim(), ...(previous?.trim() ? { previous: previous.trim() } : {}), courseId, lessonId, projectId });
       retrying.current = null;
+      track('message_reviewed', { too_short: review.tooShort });
       setShownId(sessionId);
       if (!review.tooShort) onComplete();
     } catch (error) {

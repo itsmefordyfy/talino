@@ -398,6 +398,12 @@ export const WORLD_TEXT_FIL: Record<string, WorldTextFil> = {
     premise: 'In the Glass Engine Room, every gear of an AI assistant turns in plain view, and the people who learn to read it stop being surprised by what it says.',
     mission: 'Follow a sentence from tokens to numbers to attention to a finished reply, learn why models forget and make things up, and design a workflow you can trust.',
   },
+  // Data Analytics and Business Intelligence with AI (2026-11-19). English placeholder: the owner's standing rule is that no Filipino text is written for now.
+  'data-analytics-bi': {
+    name: 'The Chart Harbor',
+    premise: 'In the Chart Harbor, every ship arrives with a ledger and every ledger holds a story, and the harbor masters who last are the ones who count the cargo themselves before they trust a number.',
+    mission: 'Clean the data, ask clear questions, build charts and a dashboard people can read, and check what AI tells you against your own calculation, until your numbers can be trusted.',
+  },
 };
 
 /** The world of a course that has no hand-written story: its own title in a plain sentence. */

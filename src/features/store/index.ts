@@ -1,6 +1,7 @@
 export { mockStore, purchases, usesMockStore } from './api/purchases';
 export { storeKeys, useChangePlan, useCustomerInfo, useCustomerInfoUpdates, useManageSubscription, useMockStoreControls, usePurchase, useRefreshCustomerInfo, useRestorePurchases, useStoreItems } from './api/queries';
 export { useAccess } from './hooks/use-access';
+export { usePostHogUserLink } from './hooks/use-posthog-user-link';
 export { useSubscribe, type SubscribeMessage } from './hooks/use-subscribe';
 export { canOpenLesson, hasAllAccess, hasAnyPurchase, isFreeLesson, ownsCourse } from './lib/access';
 export { ALL_ACCESS_ENTITLEMENT, courseEntitlement, OFFERING_ID } from './lib/catalog';

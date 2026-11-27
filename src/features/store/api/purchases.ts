@@ -2,7 +2,7 @@ import { NativeModules } from 'react-native';
 
 import { REVENUECAT_API_KEY } from '../lib/keys';
 import { ManageSubscriptionError, StoreUnavailableError, type CustomerInfo, type StoreItem, type SubscriptionInfo } from '../types';
-import { revenueCatPurchases } from './revenuecat';
+import { revenueCatPurchases, setAnalyticsUserId as setRevenueCatAnalyticsUserId } from './revenuecat';
 
 /**
  * The purchases backend. Screens talk to this interface, never to the SDK, so the simulated store
@@ -58,3 +58,6 @@ export const usesRevenueCat = process.env.EXPO_OS !== 'web' && !!REVENUECAT_API_
 export const usesMockStore = !usesRevenueCat && mockStore !== null;
 
 export const purchases: PurchasesService = usesRevenueCat ? revenueCatPurchases : (mockStore ?? unavailablePurchases);
+
+/** Links this install's PostHog id to the RevenueCat customer (or clears it with null); nothing in the simulated store. */
+export const setAnalyticsUserId: (id: string | null) => Promise<void> = usesRevenueCat ? setRevenueCatAnalyticsUserId : async () => {};

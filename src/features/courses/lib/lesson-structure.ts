@@ -24,7 +24,7 @@ type ActivityBlock = Extract<LessonBlock, { type: 'activity' }>;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-/** Words of actual explanation in these blocks: prose, lists, tips, tables and "show more" text; code counts half. Prompts, "AI in Action" demos (illustrations) and activities are practice, not teaching. */
+/** Words of actual explanation in these blocks: prose, lists, tips, tables, chart summaries and "show more" text; code counts half. Prompts, "AI in Action" demos (illustrations) and activities are practice, not teaching. */
 export function teachingWords(blocks: readonly LessonBlock[]): number {
   let total = 0;
   for (const block of blocks) {
@@ -41,6 +41,10 @@ export function teachingWords(blocks: readonly LessonBlock[]): number {
         break;
       case 'details':
         total += words(block.summary) + block.body.reduce((sum, item) => sum + words(item), 0);
+        break;
+      case 'chart':
+        // The summary is the chart's explanation in words; its numbers are not teaching text.
+        total += words(block.summary);
         break;
       case 'table':
         total += block.rows.reduce((sum, row) => sum + row.reduce((inner, cell) => inner + words(cell), 0), 0);

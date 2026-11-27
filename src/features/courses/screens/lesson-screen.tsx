@@ -20,6 +20,7 @@ import { useStudyClock } from '@/features/goal-activity';
 import { useLearnerLevel } from '@/features/onboarding/hooks/use-learner-level';
 import { onboardingStrings } from '@/features/onboarding/strings';
 import { openPaywall, useAccess } from '@/features/store';
+import { noteLessonFinished } from '@/features/review';
 import { levelLessonLine, levelQuizLine } from '@/features/companion/lib/level-lines';
 import { beforeQuizLine, courseFinishedLine, exerciseIntroLine, lessonIntroLine, quizMissedLine, quizRetakePassedLine } from '@/features/companion/lib/messages';
 import { selectLearnerName, selectSpeechRate, speechRateChanged } from '@/features/settings/settings-slice';
@@ -32,6 +33,7 @@ import { useLessonListen } from '../audio/use-lesson-listen';
 import { lessonOutline, lessonScript } from '../lib/plain-text';
 import { blockUnit, lessonSegments, segmentIndexOf } from '../lib/speech-segments';
 import { useFollowAlong } from '../hooks/use-follow-along';
+import { track } from '@/lib/analytics';
 import { successFeedback } from '@/lib/haptics';
 import { reportError } from '@/lib/monitoring';
 
@@ -195,6 +197,9 @@ function LessonContent({ lessonId }: { lessonId: string }) {
       const result = await saveQuiz.mutateAsync({ lessonId: lesson.id, courseId: course.id, correct, total });
       if (result.passed) successFeedback();
       completedNow = result.completedNow;
+      track('quiz_submitted', { course_id: course.id, passed: result.passed, completed_lesson: result.completedNow });
+      // The first pass of a lesson's quiz finishes the lesson (and maybe the course or a streak milestone): the rating prompt may follow, later, on a calm tab.
+      if (result.completedNow) noteLessonFinished({ lessonId: lesson.id, courseId: course.id, before: progress, streak: learning.streak });
     } catch (error) {
       reportError(error, 'courses', { step: 'save_quiz' });
     }

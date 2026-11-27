@@ -19,8 +19,10 @@ import { Toggle } from '@/components/ui/toggle';
 import { TaliSays } from '@/components/tali-says';
 import { FeatureTones, Spacing } from '@/constants/theme';
 import { useCoachIdentity } from '@/features/coach';
+import { noteMilestone } from '@/features/review';
 import { openPaywall, useAccess } from '@/features/store';
 import { useLanguage, useLocalized } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { successFeedback, tapFeedback } from '@/lib/haptics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
@@ -338,6 +340,8 @@ function TargetStep(props: TargetStepProps) {
       },
       {
         onSuccess: () => {
+          track('resume_created', { has_target: !!(title || post) });
+          noteMilestone('resume_created', props.documentId);
           successFeedback();
           router.replace({ pathname: '/resume/document/[id]', params: { id: props.documentId } });
         },

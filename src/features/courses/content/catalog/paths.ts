@@ -204,7 +204,7 @@ export const LEARNING_PATHS: readonly LearningPathDef[] = [
     description: 'The human skills every job needs: communicate clearly, work with a team, think and plan well, handle clients, and get ready for your career, practised with AI, then the career course for your own goal.',
     icon: 'groups',
     goals: ['get-job', 'freelance', 'become-developer', 'teach'],
-    courseIds: ['ai-fundamentals-everyone', 'soft-skills-workplace', 'time-management-productivity', 'ai-automation-business', 'international-clients', 'freelancer', 'developer', 'educator', 'builder'],
+    courseIds: ['ai-fundamentals-everyone', 'soft-skills-workplace', 'time-management-productivity', 'ai-automation-business', 'data-analytics-bi', 'international-clients', 'freelancer', 'developer', 'educator', 'builder'],
     assumes: ['how-llms-work'],
     audience: 'Anyone starting or restarting a career: graduates, career changers, freelancers, VAs, teachers and builders.',
     objectives: ['Communicate, listen and explain clearly at work', 'Handle teams, clients, deadlines and difficult moments professionally', 'Introduce yourself, interview with evidence and plan your next steps'],

@@ -83,3 +83,11 @@ describe('while Tagalog is switched off (owner, 2026-11-15: English only for now
     expect(activeLocale()).toBeUndefined();
   });
 });
+
+describe('settings saved by an older build', () => {
+  test('a saved usage-data choice (the setting was removed) is ignored and dropped', () => {
+    const state = hydrateSettingsState({ language: 'en', analyticsChoice: false } as never);
+    expect(state.language).toBe('en');
+    expect('analyticsChoice' in state).toBe(false);
+  });
+});

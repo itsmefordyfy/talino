@@ -21,6 +21,7 @@ import { copyText } from '@/lib/clipboard';
 import { formatDate } from '@/lib/dates';
 import { demoStrings } from '../demo-strings';
 import { courseStrings } from '../strings';
+import { ChartBlock } from './chart-block';
 import { CopyBlock } from './copy-block';
 import { demoLabelUnit, demoTextUnit, detailsBodyUnit, detailsSummaryUnit, itemUnit, versionTextUnit } from '../lib/speech-segments';
 import { InlineText } from './inline-text';
@@ -132,6 +133,12 @@ function Block({ block, renderActivity }: { block: LessonBlock; renderActivity?:
               {block.caption}
             </ThemedText>
           ) : null}
+        </SpeakFrame>
+      );
+    case 'chart':
+      return (
+        <SpeakFrame unit={unit}>
+          <ChartBlock block={block} />
         </SpeakFrame>
       );
     case 'activity':

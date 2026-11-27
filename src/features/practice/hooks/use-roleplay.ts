@@ -1,6 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 
+import { track } from '@/lib/analytics';
 import { newId } from '@/lib/id';
 import { reportError } from '@/lib/monitoring';
 
@@ -70,6 +71,7 @@ export function useRoleplay({ scenario, courseId, lessonId, onComplete }: UseRol
     try {
       const id = newId();
       await startMutation.mutateAsync({ id, itemId: scenario.id, kind: 'roleplay', courseId, lessonId, opening: scenario.opening });
+      track('roleplay_started');
       setPartnerEnded(null);
       setChosen(id);
     } catch (error) {
@@ -85,6 +87,7 @@ export function useRoleplay({ scenario, courseId, lessonId, onComplete }: UseRol
     setProblem(null);
     try {
       const report = await finishMutation.mutateAsync({ sessionId: id, scenario });
+      track('roleplay_finished', { too_short: report.tooShort });
       const fresh = await readSession(db, id);
       if (roleplayComplete(scenario, (fresh?.messages ?? []).map((message) => ({ role: message.role, text: message.text })), report)) onComplete();
     } catch (error) {

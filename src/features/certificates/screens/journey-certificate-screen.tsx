@@ -15,8 +15,10 @@ import { useDbMutation } from '@/db/use-db-mutation';
 import { useDbQuery } from '@/db/use-db-query';
 // The hook by its path: the journey's index also exports its screens.
 import { useJourney } from '@/features/journey/hooks/use-journey';
+import { noteMilestone } from '@/features/review';
 import { learnerNameChanged, selectLearnerName } from '@/features/settings/settings-slice';
 import { useLocalized } from '@/hooks/use-strings';
+import { track } from '@/lib/analytics';
 import { formatDate } from '@/lib/dates';
 import { reportError } from '@/lib/monitoring';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -52,7 +54,10 @@ export function JourneyCertificateScreen() {
   const ready = earned && learnerName.length >= 2;
 
   useEffect(() => {
-    if (ready && certificates.data && !row) ensure.mutate({ name: learnerName });
+    if (ready && certificates.data && !row) ensure.mutate({ name: learnerName }, { onSuccess: () => {
+      track('certificate_earned', { kind: 'journey' });
+      noteMilestone('journey_completed', 'journey');
+    } });
   }, [ready, certificates.data, row, learnerName, ensure]);
 
   if (journey.isError || certificates.isError) return <ErrorState onRetry={() => { journey.refetch(); void certificates.refetch(); }} />;
