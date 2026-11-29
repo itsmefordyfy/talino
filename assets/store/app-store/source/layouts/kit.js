@@ -141,12 +141,12 @@ function ready() {
 }
 
 /** A row of small rounded labels (the cover headers' feature chips), wrapped and centered or left-aligned in a box `width` rem wide. */
-function pills(items, { x, y, width, size, align = 'center', gap = 0.9, z = 5 }) {
+function pills(items, { x, y, width, size, align = 'center', gap = 0.9, z = 5, background = 'rgba(255,255,255,.16)' }) {
   const row = el('div', 'abs', { left: `${x}rem`, top: `${y}rem`, width: `${width}rem`, display: 'flex', flexWrap: 'wrap', gap: `${gap}rem`, justifyContent: align === 'center' ? 'center' : 'flex-start', zIndex: z });
   for (const label of items) {
     const chip = document.createElement('span');
     chip.textContent = label;
-    Object.assign(chip.style, { fontWeight: '700', fontSize: `${size}rem`, lineHeight: '1', color: '#fff', padding: `${size * 0.55}rem ${size * 0.95}rem`, borderRadius: '99rem', background: 'rgba(255,255,255,.16)', border: `${size * 0.07}rem solid rgba(255,255,255,.38)`, whiteSpace: 'nowrap' });
+    Object.assign(chip.style, { fontWeight: '700', fontSize: `${size}rem`, lineHeight: '1', color: '#fff', padding: `${size * 0.55}rem ${size * 0.95}rem`, borderRadius: '99rem', background, border: `${size * 0.07}rem solid rgba(255,255,255,.38)`, whiteSpace: 'nowrap' });
     row.appendChild(chip);
   }
   return row;

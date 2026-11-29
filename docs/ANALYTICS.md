@@ -97,6 +97,7 @@ call is in try/catch and reported to Sentry on failure; it never blocks a purcha
 | `quiz_submitted` | A lesson's quiz submitted | `course_id`, `passed`, `completed_lesson` | active | **Activation**, course progress |
 | `project_reviewed` | A course project sent to Tali for review | `course_id`, `verdict` | active | Project engagement |
 | `certificate_earned` | A course or journey certificate issued | `kind` | active | Completion |
+| `certificate_verified` | A certificate's verification link was made by the app | `kind` | passive | Reliability of verification |
 | `coach_question_asked` | A question sent to the coach and answered | `mode`, `new_conversation` | active | Coach use |
 | `coach_error` | The coach failed | `error_code` | passive | Reliability |
 | `interview_started` | A mock interview started | `type`, `level`, `difficulty`, `style`, `length`, `with_job_description`, `use_profile` | active | Interview use and setup mix |

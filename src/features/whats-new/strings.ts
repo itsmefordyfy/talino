@@ -30,6 +30,8 @@ const en = {
     lessonCharts: { title: 'Charts you can read in lessons', body: 'Lessons can now show bar, line, scatter and pie charts, so you read the data instead of imagining it. They are read aloud with a short summary when you listen.' },
     newLook: { title: 'A fresh look for Tali and Tala', body: 'Your coaches have been redrawn: sharper, friendlier and with 20 new expressions, at their desk with the Talino laptop.' },
     otherApps: { title: 'Try our other apps', body: 'In Settings, a new Try our other apps section lists the other apps from Fordytech Solutions, each opening its page in the app.' },
+    diagramFix: { title: 'Cleaner diagrams in lessons', body: 'Wide flowcharts that you swipe sideways no longer leave a long blank space under them.' },
+    verifyLink: { title: 'Verify your certificates', body: 'Each certificate now has a verification link that shows your name, the course, the date and the projects Tali reviewed, so anyone you share it with can check it is real. It is also added when you add the certificate to LinkedIn.' },
     backup: { title: 'Backup & Restore', body: 'Your progress is backed up automatically to iCloud on iPhone, and you can export and import a backup file.' },
   },
 };

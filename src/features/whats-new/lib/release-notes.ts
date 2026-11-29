@@ -40,6 +40,10 @@ export const RELEASE_NOTES: Readonly<Record<string, readonly ReleaseNote[]>> = {
     { id: 'otherApps', icon: 'apps' },
     { id: 'newLook', icon: 'face' },
   ],
+  '1.2': [
+    { id: 'verifyLink', icon: 'verified' },
+    { id: 'diagramFix', icon: 'account_tree' },
+  ],
 };
 
 /** The notes for a version, or an empty list when it has none to announce. */

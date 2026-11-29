@@ -148,7 +148,7 @@ export function DiagramView({ spec, highlightNodes, highlightEdges, selected, on
       <View style={[styles.panel, { backgroundColor: theme.codeBackground, borderColor: theme.codeBorder }]}>
       {layout.needsScroll ? (
         <View>
-          <ScrollView horizontal showsHorizontalScrollIndicator accessibilityLabel={t.scrollHint}>
+          <ScrollView horizontal showsHorizontalScrollIndicator accessibilityLabel={t.scrollHint} style={styles.sideScroll}>
             {drawing}
           </ScrollView>
           <LinearGradient colors={[`${theme.codeBackground}00`, theme.codeBackground]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fade} />
@@ -419,6 +419,8 @@ const styles = StyleSheet.create({
   measure: { alignSelf: 'stretch', height: 1 },
   wrap: { alignSelf: 'stretch', gap: Spacing.two },
   panel: { alignSelf: 'stretch', alignItems: 'center', borderRadius: Radius.medium, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.two, paddingBottom: Spacing.two },
+  // A horizontal ScrollView is flexGrow 1 by default: in a lesson's tall scroll content it grew to the whole lesson (11,545 pt, measured), a blank panel under the drawing.
+  sideScroll: { flexGrow: 0 },
   toolRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   full: { flex: 1 },
   fullHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingBottom: Spacing.two },

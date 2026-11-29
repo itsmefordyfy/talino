@@ -6,6 +6,7 @@
 export { AI_DEV_COURSES, CAREER_COURSES, COURSES, findLesson, findProject, getCourse, MINI_COURSES, STARTER_COURSE_ID } from './content';
 export type { AiTool, AiToolId, AudienceId, Course, CourseKind, CourseLevel, Lesson, LessonBlock, Project } from './content/types';
 export { canJumpBySentence, getListenSnapshot, loadAudio, skipSegment, speakReply, stopListening, subscribeListen, togglePlayPause } from './audio/listen-controller';
+export { readProjectRows } from './api/progress-repo';
 export { useAwardBadges, useLearning, useMarkBadgesSeen, useSaveReview, useSaveSubmissionDraft, useSetProjectSteps } from './hooks/use-learning';
 export { getLessonVisits, recordLessonVisit, useLessonVisits } from './api/lesson-visits';
 export { recentVisits, type LessonVisits, type RecentVisit } from './lib/lesson-visits';

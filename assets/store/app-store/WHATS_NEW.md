@@ -5,9 +5,15 @@ Version 1.0's list is kept below for reference.
 
 ## Promotional Text (under 170 characters)
 
-New: Data Analytics and Business Intelligence with AI. Turn raw data into decisions you can trust, then build with AI.
+70+ courses and 1,500+ lessons: AI, coding, data, software architecture, freelancing and more. Learn with a personal AI coach and build your tech career.
 
-## What's New in This Version (1.1)
+## What's New in This Version (1.2)
+
+New: verify your certificates
+• Each certificate now has a verification link that shows your name, the course, the date and the projects Tali reviewed. Copy it, open it, or add it to LinkedIn so anyone can check it is real
+Fixed: wide flowcharts in lessons no longer leave a long blank space under them
+
+## Earlier: What's New in 1.1
 
 New: Data Analytics and Business Intelligence with AI, a beginner course on turning raw data into decisions
 • 103 lessons in 12 modules: clean and organize a dataset, ask a clear question, summarize it, build charts and a dashboard, and tell the story to the people who decide

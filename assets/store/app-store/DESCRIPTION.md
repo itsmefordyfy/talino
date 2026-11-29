@@ -10,6 +10,7 @@ Talino helps you build a tech career in the age of AI. Learn AI and tech skills 
 Whether you are a fresh graduate, a career changer, a freelancer or virtual assistant, an experienced developer, a teacher, or someone who wants to build their own app or website without being a programmer, Talino meets you at your level.
 
 LEARN
+• 70+ courses and 1,500+ lessons: AI, coding, data, software architecture, freelancing and more
 • A free starter course, AI Basics for Tech, to begin right away
 • Programming Fundamentals: 12 modules on how software works, from problem solving to building a small program, with practice you run in the app
 • Data Structures and Algorithms: 72 lessons on arrays, lists, hash tables, trees, graphs, searching and sorting, with visualizers you step through and a task manager to build

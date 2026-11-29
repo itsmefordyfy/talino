@@ -23,7 +23,7 @@ const message = PARAMS.get('message') ?? '01-learn-ai';
 const H = canvasHeight();
 
 const MESSAGES = {
-  '01-learn-ai': { headline: 'Learn AI for a Tech Career', support: '70+ courses from first prompt to shipped app', capture: '01-journey', pose: 'learning', who: 'tali' },
+  '01-learn-ai': { headline: 'Learn AI for a Tech Career', support: '70+ courses and 1,500+ lessons, from first prompt to shipped app', capture: '01-journey', pose: 'learning', who: 'tali' },
   '02-career-coach': { headline: 'Your AI Career Coach', support: 'Courses, a coach and a job hunt tracker in one app', capture: '06-career', pose: 'confident', who: 'tala' },
   '03-tali': { headline: 'Ask Tali Anything', support: 'Plan your learning, your portfolio and your next move', capture: '05-tali', pose: 'happy', who: 'tali' },
   '04-resume': { headline: 'Résumés and Portfolios', support: 'Build both with AI help and export in one tap', capture: '07-resume', pose: 'proud', who: 'tala' },
@@ -31,20 +31,34 @@ const MESSAGES = {
 
 const CHIPS = ['AI courses', 'Your AI coach', 'Résumé builder', 'Mock interviews', 'Job tracker'];
 
-/** The 21:9 header is a cover (owner, 2026-11-27: no screenshots): the brand, the line and the feature chips in the middle third, Tali and Tala on the sides. */
+/** The topics, as labelled nodes of a faint lesson network on the two sides, clear of the text in the middle: [label, x, y] in rem. */
+const TOPICS = [['AI', 11, 12], ['Coding', 20, 22.5], ['Data', 9, 31.5], ['Architecture', 80, 11], ['Freelancing', 89, 22], ['Career coach', 79, 31.5]];
+
+/** The network behind them (the roadmap's own picture): decoration only, so a crop loses nothing. Plain dots, then the links; a topic's chip sits on its node. */
+function network(H) {
+  const plain = [[5, 5], [23, 6], [4, 21], [25, 33], [16, 39], [95, 5], [75, 5.5], [96, 32], [74, 36]];
+  const nodes = [...TOPICS.map(([, x, y]) => [x, y]), ...plain]; // 0 AI, 1 Coding, 2 Data, 3 Architecture, 4 Freelancing, 5 Career coach, then the dots
+  const links = [[6, 0], [0, 7], [0, 1], [8, 0], [8, 2], [1, 2], [1, 9], [2, 10], [9, 10], [3, 12], [3, 11], [3, 4], [4, 13], [4, 5], [5, 14], [13, 5]];
+  const colors = ['#ffffff', '#6EE7C8', '#FBBF24'];
+  const lines = links.map(([a, b]) => `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="#fff" stroke-opacity=".24" stroke-width=".12"/>`).join('');
+  const dots = plain.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r=".6" fill="${colors[i % 3]}" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="1.4" fill="${colors[i % 3]}" fill-opacity=".16"/>`).join('');
+  el('div', 'abs', { left: '0rem', top: '0rem', width: '100rem', height: `${H}rem`, zIndex: 1 }, `<svg width="100%" height="100%" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="display:block">${lines}${dots}</svg>`);
+}
+
+/** The 21:9 header is a cover (owner, 2026-11-27: no screenshots; 2026-11-30: no mascots either): the brand, the line, what is inside and the chips in the middle, a faint lesson network and floating topic chips on the sides. */
 async function headerWide() {
-  glow(50, 14, 62);
-  glow(50, H, 56, true);
-  glow(18, H - 8, 34);
-  glow(82, H - 8, 34, true);
-  sparks([[3, 5, 1.2, 0], [30.5, 4, 1, 10], [68.5, 6, 0.9, 0], [96, 8, 1.1, 0], [37, 37, 0.7, 0], [62, 38, 0.8, 10], [4, 36, 0.8, 0], [95.5, 37, 0.7, 0], [27, 9, 0.8, 10], [73, 12, 0.9, 0]]);
-  // Middle third: the brand, the line, the chips.
-  brand({ x: 33.3, y: 3.6, width: 33.4, size: 4.6, wordSize: 3.6 });
-  text({ x: 33.3, y: 10.4, width: 33.4, headline: 'AI Career Coach for Tech', headlineSize: 3.6, support: 'Courses, a coach and a job hunt tracker in one app.', supportSize: 1.4, gap: 0.8 });
-  pills(['AI courses', 'Your AI coach', 'Job tracker'], { x: 33.3, y: 27.6, width: 33.4, size: 1.2, gap: 0.8 });
-  // Sides: both coaches, drawn as large as the art allows without upscaling.
-  tali('happy', { x: 3.5, bottom: H - 0.6, height: 30, who: 'tali' });
-  tali('happy', { x: 66.5, bottom: H - 0.6, height: 30, who: 'tala' });
+  glow(50, 16, 64);
+  glow(50, H, 58, true);
+  glow(12, 34, 34);
+  glow(88, 12, 36, true);
+  network(H);
+  sparks([[3, 5, 1.2, 0], [30.5, 4, 1, 10], [68.5, 6, 0.9, 0], [96, 8, 1.1, 0], [27, 36, 0.8, 10], [73, 37, 0.9, 0], [4, 38, 0.8, 0], [95.5, 36, 0.7, 10]]);
+  // Middle: the brand, the line, what is inside, the chips.
+  brand({ x: 30, y: 4.2, width: 40, size: 5.2, wordSize: 4.2 });
+  text({ x: 27, y: 12.2, width: 46, headline: 'AI Career Coach for Tech', headlineSize: 4.5, support: '70+ courses and 1,500+ lessons: AI, coding, data, software architecture, freelancing and more', supportSize: 1.6, gap: 1.2 });
+  pills(['AI courses', 'Your AI coach', 'Résumé builder', 'Job tracker'], { x: 26, y: H - 7.6, width: 48, size: 1.15, gap: 0.8 });
+  // Sides (decoration, safe to crop): each topic is a chip on its node, opaque so no link shows through it.
+  for (const [label, x, y] of TOPICS) pills([label], { x: x - 10, y: y - 1.5, width: 20, size: 1.25, gap: 0, background: 'rgba(104,84,236,.96)' });
 }
 
 /** The 16:9 header, a cover too: the line on the left, the chips and both coaches on the right (no screenshots). */
@@ -54,7 +68,7 @@ async function universal() {
   glow(74, H - 12, 40, true);
   sparks([[6, 8, 1.6, 0], [52, 6, 1.1, 10], [94, 10, 1.4, 0], [47, 49, 1.2, 0], [95, 47, 1, 10], [41, 14, 0.8, 0], [88, 28, 1, 10], [53, 30, 0.9, 0]]);
   brand({ x: 9.5, y: 9.5, width: 40, align: 'left', size: 5, wordSize: 4 });
-  text({ x: 9.5, y: 16.2, width: 36, align: 'left', headline: 'AI Career Coach for Tech', headlineSize: 5, support: 'Courses from first prompt to shipped app, a personal coach, résumé and portfolio builders and a job hunt tracker, all in one app.', supportSize: 1.7, gap: 1.3 });
+  text({ x: 9.5, y: 16.2, width: 36, align: 'left', headline: 'AI Career Coach for Tech', headlineSize: 5, support: '70+ courses and 1,500+ lessons from first prompt to shipped app, a personal coach, résumé and portfolio builders and a job hunt tracker, all in one app.', supportSize: 1.7, gap: 1.3 });
   pills(CHIPS, { x: 50, y: 11, width: 44, size: 1.5, gap: 0.9 });
   tali('happy', { x: 47.5, bottom: H - 4.2, height: 27, who: 'tali', z: 4 });
   tali('happy', { x: 68, bottom: H - 4.2, height: 27, who: 'tala', z: 5 });
@@ -74,7 +88,8 @@ async function search(tall) {
   text({ x: 9, y: top + 7 * scale, width: 42, align: 'left', headline: m.headline, headlineSize: 5.6 * scale, support: m.support, supportSize: 2.2 * scale, gap: 1.6 * scale });
   const bottom = H - (tall ? 5 : 6.5);
   // The same height in rem keeps every size of one ratio identical (the cap in kit.js only guards against drawing the art above 1x).
-  tali(m.pose, { x: 9, bottom, height: tall ? 22 : 15.5, who: m.who });
+  // Smaller than the first version, so there is clear space between the supporting line and the coach's head (owner, 2026-11-30).
+  tali(m.pose, { x: 9, bottom, height: tall ? 17 : 12, who: m.who });
   await device('phone', capUrl('iphone', m.capture), { x: tall ? 62 : 64, y: tall ? 8 : 7.5, w: 29, h: bottom - (tall ? 8 : 7.5), valign: 'top', rotate: 3, z: 2 });
 }
 

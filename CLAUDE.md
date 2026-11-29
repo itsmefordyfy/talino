@@ -399,10 +399,21 @@ decision to Claude: "do not ask me"). Design and Claude's calls: `docs/superpowe
   skills meter is lessons done per skill. Projects open after their day; Tali reviews them
   (`/api/coach` `mode: 'review'`, the server reads the link: a GitHub repo through its README).
 - **Certificates:** earned on the phone when every lesson and every project review passed; shared as a PDF or added to
-  LinkedIn (add-to-profile link, no certificate URL). **No verification link since 2026-11-15** (owner): the app no longer
-  calls `/api/certificates` and shows no QR code or number; the route, the `/c/<id>` page and the `verify_id` / `verify_url`
-  columns are kept (an older verified certificate still links from the résumé and portfolio). Talino Master for all five career courses. Known limit: lesson and
-  quiz completion can't be proven to the server.
+  LinkedIn. **Verification links are back (owner, 2026-11-30; they were removed 2026-11-15 and the QR code and number stay off
+  the card):** once a course or Talino Master certificate is on the phone and the phone has a RevenueCat app user id and a server
+  address, the certificate screen sends it to `/api/certificates` by itself (`api/verify.ts`, `verifyCertificate`: the project
+  review tokens from `project_progress`, the purchase from RevenueCat; Master first sends every career course's certificate,
+  because the server checks them) and keeps the number and public address in `certificates.verify_id` / `verify_url`
+  (`saveVerification`). It is sent again when the learner changes the name on it (`needsVerification`). Under the card,
+  `VerificationCard` shows the link with Copy and Open, "Creating your verification link…", or why it couldn't be made with
+  Try again (`reviews_missing`, `course_required`, `courses_missing`, no connection); a failure never touches the certificate
+  itself. Add to LinkedIn now carries `certUrl` and `certId`. **Not covered: the AI Expert (journey) certificate** (its id isn't a
+  course the server knows, so it still has no link). `/c/<id>` is the public page; **`/c/sample` is a labelled sample page**
+  (made-up learner, never stored, never "Verified") for **Settings → Developer → Sample verification link** and the demo data's
+  certificates (`verify_id = 'sample'`). Event `certificate_verified` (passive). Known limit: lesson and quiz completion can't be
+  proven to the server (only the project reviews and the purchase). **Redeploy the hosted route (`talino.expo.app`)** for
+  `/c/sample`. Checked: tsc, lint, Jest (`verification.test.ts`, `routes.test.ts`, demo data); **not seen in the app** (the
+  card, the first issue against a real server and Supabase, Master's multi-step issue, LinkedIn with the link).
 - **Tali** (`features/coach`, `/api/coach`): Gemini through the server route; modes: career coach,
   freelancing, AI engineering (open to all) and each course's role (needs that course or All-Access);
   Free 3 new chats per rolling 24 h, fair use 100 with any purchase (`ai_chats`, app `talino`);

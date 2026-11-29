@@ -1,7 +1,10 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+// The pure rules by path: the certificates index also exports its screens.
+import { SAMPLE_CERTIFICATE_ID } from '@/features/certificates/lib/verification';
 import { COURSES, computeCourseProgress, earnedBadges, type Course } from '@/features/courses/data';
 import { computeStreak } from '@/features/courses/lib/streak';
+import { publicUrl } from '@/lib/api';
 import { addDays, toISODate } from '@/lib/dates';
 import { demoId } from '@/lib/demo';
 
@@ -85,7 +88,18 @@ export async function insertLearningSample(db: SQLiteDatabase, now: Date): Promi
     // A `demo-` id, so a backup leaves the certificate out and removing it is exact.
     const certificate = demoId(`certificate-${course.id}`);
     const issued = new Date(now.getTime() - 86_400_000).toISOString();
-    const inserted = await db.runAsync('INSERT OR IGNORE INTO certificates (id, course_id, learner_name, issued_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', certificate, course.id, SAMPLE_NAME, issued, issued, issued);
+    // The sample's verification link is the public sample page, so the link row and the résumé's certificate link have something to open.
+    const inserted = await db.runAsync(
+      'INSERT OR IGNORE INTO certificates (id, course_id, learner_name, issued_at, verify_id, verify_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      certificate,
+      course.id,
+      SAMPLE_NAME,
+      issued,
+      SAMPLE_CERTIFICATE_ID,
+      publicUrl(`/c/${SAMPLE_CERTIFICATE_ID}`),
+      issued,
+      issued,
+    );
     if (inserted.changes === 1) log.certificates.push(certificate);
   }
 

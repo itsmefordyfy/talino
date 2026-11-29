@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ListRow } from '@/components/ui/list-row';
@@ -11,7 +11,9 @@ import { Toggle } from '@/components/ui/toggle';
 import { Spacing } from '@/constants/theme';
 import { useDbMutation } from '@/db/use-db-mutation';
 import { backupStrings, clearLocalSnapshots, createBackupContext } from '@/features/backup';
+import { SAMPLE_CERTIFICATE_ID } from '@/features/certificates';
 import { useDemoData } from '@/features/demo';
+import { publicUrl } from '@/lib/api';
 import { demoStrings } from '@/features/demo/strings';
 import { CompanionPicker } from '@/features/companion/components/companion-picker';
 import { onboardingStrings } from '@/features/onboarding';
@@ -51,6 +53,12 @@ export function SettingsScreen() {
   const demoText = useLocalized(demoStrings);
   const wipe = useDbMutation((database) => deleteAllData(database));
 
+  // Development builds only: the public page a verification link opens, served by the dev server (or the hosted one).
+  const openSampleVerification = () => {
+    const url = publicUrl(`/c/${SAMPLE_CERTIFICATE_ID}`);
+    if (url) void Linking.openURL(url);
+    else Alert.alert(demoText.sampleVerification, demoText.sampleVerificationUnavailable);
+  };
   const confirmDelete = () =>
     Alert.alert(strings.deleteTitle, strings.deleteBody, [
       { text: strings.cancel, style: 'cancel' },
@@ -119,6 +127,7 @@ export function SettingsScreen() {
           {mock.usesMockStore && <ListRow title={strings.resetStore} icon="remove_shopping_cart" onPress={mock.reset} />}
           <ListRow title={strings.unlockAll} titleLines={2} subtitle={strings.unlockAllDetail} icon="lock_open" trailing={<Toggle value={unlockAll} onValueChange={(on) => dispatch(devUnlockAllToggled(on))} accessibilityLabel={strings.unlockAll} />} />
           <ListRow title={demoText.demoData} titleLines={2} subtitle={demoText.demoDataDetail} icon="dataset" trailing={<Toggle value={demo.on} onValueChange={demo.setOn} disabled={demo.toggling} accessibilityLabel={demoText.demoData} />} />
+          <ListRow title={demoText.sampleVerification} titleLines={2} subtitle={demoText.sampleVerificationDetail} icon="verified" onPress={openSampleVerification} />
           <ListRow title={strings.deleteAll} icon="delete" iconColor="danger" iconBackground="statusDangerSoft" onPress={confirmDelete} />
           <ListRow
             title={strings.resetWelcome}

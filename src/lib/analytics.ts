@@ -44,6 +44,8 @@ export type AnalyticsEvents = {
   prompt_lab_run: { run_number: number };
   /** A course or journey certificate issued. */
   certificate_earned: { kind: 'course' | 'journey' };
+  /** A certificate's verification link was made (the app does it by itself, so passive). */
+  certificate_verified: { kind: 'course' | 'master' };
   resume_created: { has_target: boolean };
   job_application_saved: { kind: string; stage: string; is_new: boolean };
   backup_created: undefined;
@@ -93,6 +95,7 @@ export const PASSIVE_EVENTS: ReadonlySet<string> = new Set<AnalyticsEvent>([
   'purchase_failed',
   'purchases_restored',
   'coach_error',
+  'certificate_verified',
   // The rating prompt is the app asking, not the learner using it.
   'rating_trigger_detected',
   'rating_prompt_eligible',

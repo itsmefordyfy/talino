@@ -3,3 +3,4 @@ export { CertificateScreen, MASTER_COURSE_ID } from './screens/certificate-scree
 export { certificateStrings } from './strings';
 export { JOURNEY_CERTIFICATE_ID, JOURNEY_CERTIFICATE_TITLE, journeyCertificateStatus, type JourneyCertificateStatus } from './lib/journey-certificate';
 export { journeyCertificateStrings } from './journey-strings';
+export { SAMPLE_CERTIFICATE_ID } from './lib/verification';

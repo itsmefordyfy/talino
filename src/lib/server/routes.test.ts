@@ -51,6 +51,16 @@ describe('certificates', () => {
     expect(html).toContain(findProject('starter-p1')!.project.title.replace(/&/g, '&amp;'));
   });
 
+  test('/c/sample is a labelled sample page, never a verified certificate, and a real number is not a sample', async () => {
+    const page = await certificatePage(new Request('http://localhost/c/sample'), { id: 'sample' });
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain('Sample certificate');
+    expect(html).toContain('This is a sample page');
+    expect(html).not.toContain('Verified by Talino');
+    expect((await certificatePage(new Request('http://localhost/c/nope234567'), { id: 'nope234567' })).status).toBe(404);
+  });
+
   test("someone else's review token doesn't count", async () => {
     expect((await post(certificates, { courseId: 'starter', learnerName: 'Ben', appUserId: 'u2', reviewTokens: { 'starter-p1': await tokenFor('starter-p1', 'u1') } })).status).toBe(409);
   });
