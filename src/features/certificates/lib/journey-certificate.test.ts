@@ -5,7 +5,7 @@ import { journeyCertificateStatus } from './journey-certificate';
 const stage = (level: string, complete: boolean, done = complete ? 8 : 3, total = 8) => ({ level, complete, done, total });
 const all = (complete: boolean[]) => ['beginner', 'intermediate', 'advanced', 'expert'].map((level, index) => stage(level, complete[index]!));
 
-describe('the AI Expert certificate (the whole journey)', () => {
+describe('the AI Expert Engineer certificate (the whole journey)', () => {
   test('is earned when the journey is complete and every one of the four levels is', () => {
     const status = journeyCertificateStatus({ complete: true, stages: all([true, true, true, true]) });
     expect(status.earned).toBe(true);

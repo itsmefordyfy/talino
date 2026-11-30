@@ -38,7 +38,7 @@ BUILD YOUR CAREER
 • Track job applications and freelance proposals by stage, with reminders for follow-ups and interviews
 • Keep goals and see your progress
 • Create a résumé and a portfolio you can share
-• Earn a certificate when you finish a course, with a verification link and QR code you can add to LinkedIn
+• Earn a certificate when you finish a course, with a verification link anyone can open, and download it as a PDF or a PNG image
 
 MADE FOR REAL LIFE
 • Works offline: your lessons and progress stay on your phone

@@ -70,8 +70,8 @@ describe('demo data: learning, profile and portfolio', () => {
 
     expect(await db.getFirstAsync("SELECT 1 FROM project_progress WHERE status = 'passed'")).not.toBeNull();
     expect(await db.getFirstAsync('SELECT 1 FROM certificates WHERE learner_name = ?', 'Ford')).not.toBeNull();
-    // The sample's certificates carry the sample verification page's number.
-    expect(await db.getFirstAsync('SELECT 1 FROM certificates WHERE learner_name = ? AND verify_id = ?', 'Ford', 'sample')).not.toBeNull();
+    // The sample's certificates carry the sample certificate number.
+    expect(await db.getFirstAsync('SELECT 1 FROM certificates WHERE learner_name = ? AND verify_id = ?', 'Ford', 'sample0001')).not.toBeNull();
     const badges = await readBadges(db);
     expect(badges.length).toBeGreaterThan(0);
     // Already seen, so the sample doesn't open a celebration for each one.

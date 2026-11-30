@@ -14,6 +14,11 @@ const en = {
   course: 'The link needs this course on your plan. Restore your purchase or see plans, then come back.',
   network: 'No connection, so the link couldn’t be made. Your certificate still works. Try again when you’re online.',
   unavailable: 'The link couldn’t be made right now. Your certificate still works. Try again in a moment.',
+  sample: 'Sample link (development build): it opens a made-up certificate, to show what the page looks like.',
+  numberLabel: 'CERTIFICATE NO.',
+  downloadPdf: 'Download PDF',
+  downloadPng: 'Download PNG',
+  pngFailed: 'The image couldn’t be made. Try again, or download the PDF.',
 };
 
 export const verificationStrings = defineStrings({ en, fil: en });

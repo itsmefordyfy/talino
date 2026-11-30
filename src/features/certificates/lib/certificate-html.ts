@@ -1,7 +1,8 @@
-import { CertificateSwatches as C } from '@/constants/theme';
+import { CertificateSwatches as C } from '@/constants/certificate-swatches';
 
 import { cornerSvg, sealSvg } from './certificate-art';
 import { SIGNATURE_DATA_URI, SIGNER_NAME, SIGNER_TITLE } from './signature';
+import { ICON_CORNER, TALINO_ICON_DATA_URI } from './brand-icon';
 
 /**
  * The certificate as a printable page (A4 landscape) for expo-print, in the same design as the app card (owner's request
@@ -9,7 +10,7 @@ import { SIGNATURE_DATA_URI, SIGNER_NAME, SIGNER_TITLE } from './signature';
  * a rule, the course, then the date, the seal and the founder's signature on one line. No verification link or QR code
  * (owner, 2026-11-15). A print WebView has no app fonts, so it uses the system's.
  */
-export function certificateHtml(input: { learnerName: string; courseTitle: string; issued: string; master: boolean }): string {
+export function certificateHtml(input: { learnerName: string; courseTitle: string; issued: string; master: boolean; /** The server's certificate number, already formatted; left off until the certificate has one. */ number?: string | null }): string {
   const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @page { size: A4 landscape; margin: 0; }
@@ -23,7 +24,7 @@ body { margin: 0; font-family: -apple-system, "Helvetica Neue", Roboto, Arial, s
 .corner.tl { left: 0; top: 0; }
 .corner.br { right: 0; bottom: 0; transform: rotate(180deg); }
 .content { position: absolute; left: 50mm; right: 50mm; top: 21mm; }
-.brand { font-size: 12pt; font-weight: 800; letter-spacing: .04em; } .brand span { color: ${C.amber}; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 2.4mm; font-size: 12pt; font-weight: 800; letter-spacing: .04em; } .brand img { width: 9mm; height: 9mm; border-radius: ${ICON_CORNER * 100}%; display: block; }
 .title { margin-top: 7mm; font-size: 46pt; line-height: 1; font-weight: 800; letter-spacing: .14em; color: ${C.violet}; }
 .subtitle { margin-top: 3mm; font-size: 14pt; font-weight: 700; letter-spacing: .32em; }
 .lead { margin-top: 9mm; font-size: 13pt; color: ${C.inkSoft}; }
@@ -39,12 +40,13 @@ body { margin: 0; font-family: -apple-system, "Helvetica Neue", Roboto, Arial, s
 .value img { height: 17mm; }
 .line { border-top: .3mm solid ${C.inkSoft}; padding-top: 1.8mm; }
 .who { font-size: 11pt; font-weight: 700; } .role { font-size: 9pt; color: ${C.inkSoft}; }
+.number { position: absolute; left: 0; right: 0; bottom: 12.4mm; font-size: 8pt; letter-spacing: .14em; color: ${C.inkSoft}; }
 .seal { width: 30mm; height: 35mm; } .seal svg { display: block; width: 100%; height: 100%; }
 </style></head><body><div class="page">
 <div class="frame"></div><div class="frame inner"></div>
 <div class="corner tl">${cornerSvg('tl')}</div><div class="corner br">${cornerSvg('br')}</div>
 <div class="content">
-<div class="brand"><span>✦</span> Talino</div>
+<div class="brand"><img src="${TALINO_ICON_DATA_URI}" alt="">Talino</div>
 <div class="title">CERTIFICATE</div>
 <div class="subtitle">OF COMPLETION</div>
 <div class="lead">This is to certify that</div>
@@ -59,5 +61,6 @@ body { margin: 0; font-family: -apple-system, "Helvetica Neue", Roboto, Arial, s
 <div class="seal">${sealSvg('seal')}</div>
 <div class="column"><div class="value"><img src="${SIGNATURE_DATA_URI}" alt=""></div><div class="line"><div class="who">${SIGNER_NAME}</div><div class="role">${SIGNER_TITLE}</div></div></div>
 </div>
+${input.number ? `<div class="number">CERTIFICATE NO. ${escape(input.number)}</div>` : ''}
 </div></body></html>`;
 }

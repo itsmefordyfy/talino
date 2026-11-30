@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 // The pure rules by path: the certificates index also exports its screens.
-import { SAMPLE_CERTIFICATE_ID } from '@/features/certificates/lib/verification';
+import { SAMPLE_CERTIFICATE_ID, SAMPLE_CERTIFICATE_NUMBER, sampleVerificationUrl } from '@/features/certificates/lib/verification';
 import { COURSES, computeCourseProgress, earnedBadges, type Course } from '@/features/courses/data';
 import { computeStreak } from '@/features/courses/lib/streak';
 import { publicUrl } from '@/lib/api';
@@ -95,8 +95,8 @@ export async function insertLearningSample(db: SQLiteDatabase, now: Date): Promi
       course.id,
       SAMPLE_NAME,
       issued,
-      SAMPLE_CERTIFICATE_ID,
-      publicUrl(`/c/${SAMPLE_CERTIFICATE_ID}`),
+      SAMPLE_CERTIFICATE_NUMBER,
+      sampleVerificationUrl(publicUrl(`/c/${SAMPLE_CERTIFICATE_ID}`)),
       issued,
       issued,
     );

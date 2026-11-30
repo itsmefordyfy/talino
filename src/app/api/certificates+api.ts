@@ -13,6 +13,7 @@
 
 import { CAREER_COURSE_INDEX, getCourseIndex } from '@/features/courses/content/course-index';
 import { reviewTokenMessage } from '@/features/coach/lib/review';
+import { JOURNEY_CERTIFICATE_ID, JOURNEY_CERTIFICATE_TITLE, JOURNEY_CERTIFICATE_LEVELS, JOURNEY_LEVEL_NAMES } from '@/features/certificates/lib/journey-certificate';
 import { ALL_ACCESS_ENTITLEMENT, courseEntitlement } from '@/features/store/lib/catalog';
 import { verifiedEntitlements } from '@/lib/server/entitlements';
 import { verify } from '@/lib/server/signing';
@@ -22,6 +23,18 @@ const MASTER_ID = 'master';
 const APP_USER_ID = /^[\w$:.@-]{1,128}$/;
 
 const certificates = () => table('talino_certificates');
+
+/**
+ * A new certificate number: random, never one already in the table (the table's primary key says the same, so a clash that slips past
+ * this look-up is refused by the database and the caller tries again with another).
+ */
+async function freshId(): Promise<string> {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const id = randomId(10);
+    if ((await certificates().select({ id }, { limit: 1 })).length === 0) return id;
+  }
+  throw new TableUnavailableError('no_free_id');
+}
 
 function cleanName(value: unknown): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
@@ -40,8 +53,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!appUserId || learnerName.length < 2) return Response.json({ error: 'bad_request' }, { status: 400 });
 
   const master = courseId === MASTER_ID;
-  const course = master ? null : getCourseIndex(courseId);
-  if (!master && (!course || course.kind === 'mini')) return Response.json({ error: 'bad_request' }, { status: 400 });
+  const journey = courseId === JOURNEY_CERTIFICATE_ID;
+  const course = master || journey ? null : getCourseIndex(courseId);
+  if (!master && !journey && (!course || course.kind === 'mini')) return Response.json({ error: 'bad_request' }, { status: 400 });
 
   try {
     let projects: string[] = [];
@@ -52,6 +66,12 @@ export async function POST(request: Request): Promise<Response> {
       if (!CAREER_COURSE_INDEX.every((career) => have.has(career.id))) return Response.json({ error: 'courses_missing' }, { status: 409 });
       title = 'Talino Master';
       projects = CAREER_COURSE_INDEX.map((career) => career.title);
+    } else if (journey) {
+      // The whole AI Builder Journey takes paid courses, so Talino Pro is required (the levels themselves are tracked on the phone, a known limit).
+      const entitlements = await verifiedEntitlements(appUserId, body.entitlements);
+      if (!entitlements.includes(ALL_ACCESS_ENTITLEMENT)) return Response.json({ error: 'course_required' }, { status: 403 });
+      title = JOURNEY_CERTIFICATE_TITLE;
+      projects = JOURNEY_CERTIFICATE_LEVELS.map((level) => JOURNEY_LEVEL_NAMES[level]);
     } else if (course) {
       if (course.kind !== 'starter') {
         const entitlements = await verifiedEntitlements(appUserId, body.entitlements);
@@ -67,15 +87,27 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'bad_request' }, { status: 400 });
     }
 
-    const [existing] = await certificates().select({ app_user_id: appUserId, course_id: master ? MASTER_ID : courseId }, { limit: 1 });
+    const key = { app_user_id: appUserId, course_id: master ? MASTER_ID : courseId };
+    const [existing] = await certificates().select(key, { limit: 1 });
     if (existing) {
       if (existing.learner_name !== learnerName) await certificates().update({ id: String(existing.id) }, { learner_name: learnerName });
       return Response.json({ id: existing.id, issuedAt: existing.issued_at });
     }
-    const id = randomId(10);
     const issuedAt = new Date().toISOString();
-    await certificates().insert({ id, app_user_id: appUserId, course_id: master ? MASTER_ID : courseId, course_title: title, learner_name: learnerName, projects, issued_at: issuedAt });
-    return Response.json({ id, issuedAt });
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const id = await freshId();
+      try {
+        await certificates().insert({ id, ...key, course_title: title, learner_name: learnerName, projects, issued_at: issuedAt });
+        return Response.json({ id, issuedAt });
+      } catch (error) {
+        // 409: the database refused the row. Either this learner's certificate for the course was saved a moment ago by a second request
+        // (return that one), or the number clashed with another (try a new one).
+        if (!(error instanceof TableUnavailableError) || !error.message.includes('status_409')) throw error;
+        const [saved] = await certificates().select(key, { limit: 1 });
+        if (saved) return Response.json({ id: saved.id, issuedAt: saved.issued_at });
+      }
+    }
+    return Response.json({ error: 'unavailable' }, { status: 503 });
   } catch (error) {
     if (error instanceof TableUnavailableError) return Response.json({ error: 'unavailable' }, { status: 503 });
     throw error;

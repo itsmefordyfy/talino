@@ -11,7 +11,24 @@ const API_ORIGIN = (process.env.EXPO_PUBLIC_API_ORIGIN ?? '').replace(/\/$/, '')
 export const SERVER_CONFIGURED = __DEV__ || API_ORIGIN.startsWith('https://');
 
 /** The dev server's own address ("http://192.168.1.5:8081"), so a page published from a development build can still be opened. */
-const DEV_ORIGIN = __DEV__ && Constants.expoConfig?.hostUri ? `http://${Constants.expoConfig.hostUri}` : '';
+const DEV_ORIGIN = __DEV__ ? devOrigin() : '';
+
+/**
+ * Where Metro is, for a development build: the config's host when it has one, else the address the app loaded its bundle from (some
+ * dev clients leave `hostUri` empty, which hid the portfolio link). Empty when neither is known.
+ */
+function devOrigin(): string {
+  if (Constants.expoConfig?.hostUri) return `http://${Constants.expoConfig.hostUri}`;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const module = require('react-native/Libraries/Core/Devtools/getDevServer') as unknown;
+    const getDevServer = (typeof module === 'function' ? module : (module as { default?: unknown }).default) as (() => { url: string }) | undefined;
+    const url = getDevServer?.()?.url ?? '';
+    return url.startsWith('http') ? url.replace(/\/$/, '') : '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * The public address of a server page (certificate, portfolio); null when this build knows no server. A development build has

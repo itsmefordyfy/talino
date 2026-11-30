@@ -45,7 +45,7 @@ export type AnalyticsEvents = {
   /** A course or journey certificate issued. */
   certificate_earned: { kind: 'course' | 'journey' };
   /** A certificate's verification link was made (the app does it by itself, so passive). */
-  certificate_verified: { kind: 'course' | 'master' };
+  certificate_verified: { kind: 'course' | 'master' | 'journey' };
   resume_created: { has_target: boolean };
   job_application_saved: { kind: string; stage: string; is_new: boolean };
   backup_created: undefined;

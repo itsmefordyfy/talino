@@ -29,6 +29,17 @@ describe('certificateHtml', () => {
     expect(html).toContain('class="seal"');
   });
 
+  test('the header carries the app icon, not a sparkle', () => {
+    const html = certificateHtml(input);
+    expect(html).toContain('class="brand"><img src="data:image/png;base64,');
+    expect(html).not.toContain('✦');
+  });
+
+  test('prints the certificate number when it has one, and nothing when it does not', () => {
+    expect(certificateHtml({ ...input, number: 'K7M2Q-9X4PA' })).toContain('CERTIFICATE NO. K7M2Q-9X4PA');
+    expect(certificateHtml(input)).not.toContain('CERTIFICATE NO.');
+  });
+
   test('says Talino, never the old name Talino AI', () => {
     expect(certificateHtml(input)).not.toMatch(/Talino\s*(<[^>]+>\s*)*AI\b/);
   });

@@ -29,7 +29,7 @@ const open = () => {
 };
 
 /**
- * The AI Expert certificate at the very end of the journey. Until it is earned: a dashed "almost here" card with the four levels'
+ * The AI Expert Engineer certificate at the very end of the journey. Until it is earned: a dashed "almost here" card with the four levels'
  * progress, and Get full access for a learner without Pro (the later levels need it). Once earned: a night-and-gold card that opens it.
  */
 export function CertificatePromo({ state }: CertificatePromoProps) {

@@ -133,10 +133,9 @@ const initials = (name: string) =>
 
 const link = (address: string, label: string, className = '') => `<a${className ? ` class="${className}"` : ''} href="${escapeHtml(address)}" rel="noopener nofollow">${escapeHtml(label)}</a>`;
 
-/** The whole page's styles: its own document, not the shared card frame. Light and dark follow the visitor's setting. */
+/** The whole page's styles: its own document, not the shared card frame. Always light, whatever the visitor's setting (owner, 2026-11-30). */
 export const PORTFOLIO_CSS = `
-:root { --bg:#fafafc; --surface:#ffffff; --ink:#0e1020; --muted:#5a5f78; --line:#e6e8f0; --accent:#4f46e5; --accent-ink:#ffffff; --soft:#eef0ff; --shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08); color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg:#07080d; --surface:#11131c; --ink:#f2f3fa; --muted:#a2a6bd; --line:#22253a; --accent:#8c8ffb; --accent-ink:#0a0b14; --soft:#1a1d36; --shadow:0 1px 2px rgba(0,0,0,.5),0 16px 40px rgba(0,0,0,.45); } }
+:root { --bg:#fafafc; --surface:#ffffff; --ink:#0e1020; --muted:#5a5f78; --line:#e6e8f0; --accent:#4f46e5; --accent-ink:#ffffff; --soft:#eef0ff; --shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08); color-scheme: light; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
@@ -251,6 +250,7 @@ export function portfolioDocument(data: Portfolio, slug = '', version = ''): str
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta property="og:type" content="profile">

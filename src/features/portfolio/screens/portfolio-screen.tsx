@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Share, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,6 @@ import { noteMilestone } from '@/features/review';
 import { learnerNameChanged, selectLearnerName } from '@/features/settings/settings-slice';
 import { useIsOnline } from '@/hooks/use-is-online';
 import { useLocalized, useStrings } from '@/hooks/use-strings';
-import { copyText } from '@/lib/clipboard';
 import { formatDate } from '@/lib/dates';
 import { successFeedback } from '@/lib/haptics';
 import { reportError } from '@/lib/monitoring';
@@ -30,6 +29,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { portfolioError, publishPortfolio, removePortfolio } from '../api/client';
 import type { PortfolioState } from '../api/portfolio-state';
+import { PortfolioLink } from '../components/portfolio-link';
 import { PortfolioPreview } from '../components/portfolio-preview';
 import { TaliPageHelp } from '../components/tali-page-help';
 import { TaliPortfolioReview } from '../components/tali-portfolio-review';
@@ -95,7 +95,6 @@ function PortfolioContent({ portfolio, profile, state }: PortfolioContentProps) 
   const [busy, setBusy] = useState<'publish' | 'remove' | null>(null);
   const online = useIsOnline();
   const [notice, setNotice] = useState<{ tone: NoticeTone; text: string } | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const url = portfolioUrl(state);
   const contactInvalid = talent && !EMAIL.test(contact.trim());
@@ -156,10 +155,6 @@ function PortfolioContent({ portfolio, profile, state }: PortfolioContentProps) 
       { text: common.cancel, style: 'cancel' },
     ]);
 
-  const copy = async () => {
-    if (url && (await copyText(url))) setCopied(true);
-  };
-
   const footer = (
     <FormActions>
       <Button title={busy === 'publish' ? strings.publishing : state ? strings.update : strings.publish} icon="public" loading={busy === 'publish'} disabled={busy !== null || !hasContent || !online} onPress={() => void publish()} />
@@ -178,11 +173,7 @@ function PortfolioContent({ portfolio, profile, state }: PortfolioContentProps) 
         <ThemedText type="cardTitle">{state ? strings.live : strings.notPublished}</ThemedText>
         {state ? (
           <>
-            {url ? (
-              <ThemedText type="body" themeColor="primaryText" selectable>
-                {url}
-              </ThemedText>
-            ) : (
+            {!url && (
               <ThemedText type="secondary" themeColor="textSecondary">
                 {strings.liveNoLink}
               </ThemedText>
@@ -192,13 +183,7 @@ function PortfolioContent({ portfolio, profile, state }: PortfolioContentProps) 
                 {strings.liveSince(formatDate(state.publishedAt.slice(0, 10)))}
               </ThemedText>
             )}
-            {url && (
-              <View style={styles.row}>
-                <Button title={strings.view} icon="open_in_new" variant="secondary" size="small" style={styles.flex} onPress={() => void Linking.openURL(url).catch(() => setNotice({ tone: 'warning', text: strings.errors.unknown }))} />
-                <Button title={copied ? strings.copied : strings.copyLink} icon="link" variant="secondary" size="small" style={styles.flex} onPress={() => void copy()} />
-                <Button title={strings.share} icon="share" variant="secondary" size="small" style={styles.flex} onPress={() => void Share.share({ message: strings.shareMessage(url), url })} />
-              </View>
-            )}
+            {url && <PortfolioLink url={url} onOpenFailed={() => setNotice({ tone: 'warning', text: strings.errors.unknown })} />}
           </>
         ) : (
           <ThemedText type="secondary" themeColor="textSecondary">
@@ -327,14 +312,6 @@ const styles = StyleSheet.create({
   },
   status: {
     gap: Spacing.two,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  flex: {
-    flex: 1,
   },
   heading: {
     textTransform: 'uppercase',

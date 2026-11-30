@@ -10,7 +10,7 @@ Version 1.0's list is kept below for reference.
 ## What's New in This Version (1.2)
 
 New: verify your certificates
-• Each certificate now has a verification link that shows your name, the course, the date and the projects Tali reviewed. Copy it, open it, or add it to LinkedIn so anyone can check it is real
+• Each certificate now has its own certificate number and a verification link that shows the certificate, your name, the course, the date and the projects Tali reviewed. Copy it or open it so anyone can check it is real, and download any certificate as a PDF or a PNG image
 Fixed: wide flowcharts in lessons no longer leave a long blank space under them
 
 ## Earlier: What's New in 1.1
@@ -42,7 +42,7 @@ New: your AI journey on Home, from Beginner to Expert
 • Every course is a stop on the journey with your progress on it, and Home always shows where you left off with one tap to Continue the exact lesson
 • Home shows the lessons of the course you're learning as a connected timeline, with your next lesson and Continue right there
 • Switch course from Home without losing progress in any of them, or see every course on the journey at a glance
-• Finish every level to earn the AI Expert certificate, Talino's highest, in its own night-and-gold design
+• Finish every level to earn the AI Expert Engineer certificate, Talino's highest, in its own night-and-gold design
 • A redesigned Courses tab: browse by level, category and AI tool, find short courses, and follow featured learning paths
 • Smarter search with suggestions for AI tools, topics and courses, plus filters for level, AI tools, Free or Pro and your progress
 • Picks that grow with you: improve where your quizzes had room to grow, and get ready for your next level

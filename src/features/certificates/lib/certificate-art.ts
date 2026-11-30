@@ -1,4 +1,4 @@
-import { CertificateSwatches as C, MasteryCertificateSwatches } from '@/constants/theme';
+import { CertificateSwatches as C, MasteryCertificateSwatches } from '@/constants/certificate-swatches';
 
 /**
  * The certificate's drawn art, as SVG markup: the seal (a scalloped rosette carrying the app icon's two sparks, with
@@ -69,7 +69,7 @@ export function cornerSvg(id: string): string {
 }
 
 /**
- * The AI Expert seal, 140 x 160: gold ribbons behind a gold rosette, a night-indigo medallion with a gold ring, the app's spark,
+ * The AI Expert Engineer seal, 140 x 160: gold ribbons behind a gold rosette, a night-indigo medallion with a gold ring, the app's spark,
  * and four small stars around it for the four levels (Beginner to Expert). Shared by the app card and the PDF, like `sealSvg`.
  */
 export function masterySealSvg(id: string): string {

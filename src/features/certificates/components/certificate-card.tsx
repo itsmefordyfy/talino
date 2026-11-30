@@ -4,19 +4,22 @@ import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
-import { Icon } from '@/components/ui/icon';
-import { CertificateSwatches as C, Radius, Spacing, Spark } from '@/constants/theme';
+import { CertificateSwatches as C, Radius, Spacing } from '@/constants/theme';
 import { useLocalized } from '@/hooks/use-strings';
 
 import { cornerSvg, sealSvg } from '../lib/certificate-art';
+import { BrandMark } from './brand-mark';
 import { SIGNATURE_ASPECT, SIGNATURE_DATA_URI, SIGNER_NAME, SIGNER_TITLE } from '../lib/signature';
 import { certificateStrings } from '../strings';
+import { verificationStrings } from '../verification-strings';
 
 export type CertificateCardProps = {
   learnerName: string;
   courseTitle: string;
   master: boolean;
   issued: string;
+  /** The server's number, formatted; shown once the certificate has one. */
+  number?: string | null;
 };
 
 const CORNER = cornerSvg('card-corner');
@@ -27,8 +30,9 @@ const RULE = [C.violetLight, C.indigo] as const;
  * The certificate as the app shows it: the same design as the PDF (lib/certificate-html.ts), in a phone-shaped card. It is
  * a document, so it keeps its paper colors in dark mode, like the career kit's previews.
  */
-export function CertificateCard({ learnerName, courseTitle, master, issued }: CertificateCardProps) {
+export function CertificateCard({ learnerName, courseTitle, master, issued, number = null }: CertificateCardProps) {
   const strings = useLocalized(certificateStrings);
+  const verification = useLocalized(verificationStrings);
   return (
     <View style={styles.paper}>
       <View style={styles.frame} pointerEvents="none" />
@@ -38,7 +42,7 @@ export function CertificateCard({ learnerName, courseTitle, master, issued }: Ce
 
       <View style={styles.content}>
         <View style={styles.brand} accessible accessibilityLabel="Talino">
-          <Icon name="auto_awesome" size={16} tint={Spark} filled />
+          <BrandMark />
           <ThemedText type="secondarySemiBold" style={styles.ink}>
             Talino
           </ThemedText>
@@ -99,6 +103,11 @@ export function CertificateCard({ learnerName, courseTitle, master, issued }: Ce
           </View>
         </View>
 
+        {number ? (
+          <ThemedText type="caption" style={[styles.soft, styles.center, styles.number]} selectable>
+            {verification.numberLabel} {number}
+          </ThemedText>
+        ) : null}
       </View>
     </View>
   );
@@ -149,6 +158,10 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.five + Spacing.three,
     paddingHorizontal: Spacing.five,
     gap: Spacing.one,
+  },
+  number: {
+    marginTop: Spacing.three,
+    letterSpacing: 1,
   },
   brand: {
     flexDirection: 'row',

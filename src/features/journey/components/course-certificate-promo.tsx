@@ -17,7 +17,7 @@ export type CourseCertificatePromoProps = {
 };
 
 /**
- * The end of a course on Home: a regular certificate of completion waits for whoever finishes it (the Roadmap has its own, the AI Expert one,
+ * The end of a course on Home: a regular certificate of completion waits for whoever finishes it (the Roadmap has its own, the AI Expert Engineer one,
  * for finishing every level). A dashed "waiting" card until the course is done, then a button that opens it.
  */
 export function CourseCertificatePromo({ courseId, complete }: CourseCertificatePromoProps) {

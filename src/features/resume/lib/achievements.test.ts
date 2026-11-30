@@ -47,10 +47,10 @@ describe('collectAchievements', () => {
     ]);
   });
 
-  test('the AI Expert certificate reads as its title and the journey, with its date', () => {
+  test('the AI Expert Engineer certificate reads as its title and the journey, with its date', () => {
     const base = input();
     const withJourney = collectAchievements(input({ certificates: [...base.certificates, { course_id: 'ai-journey', issued_at: '2026-12-01T08:00:00Z', verify_url: null }] }));
-    expect(withJourney.certificates.at(-1)).toEqual({ title: 'Certified AI Expert, Talino AI Builder Journey', issued: '2026-12-01', url: null });
+    expect(withJourney.certificates.at(-1)).toEqual({ title: 'Certified AI Expert Engineer, Talino AI Builder Journey', issued: '2026-12-01', url: null });
   });
 
   test('skills at 0.6 or more, each once', () => {

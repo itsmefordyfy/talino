@@ -61,6 +61,46 @@ describe('certificates', () => {
     expect((await certificatePage(new Request('http://localhost/c/nope234567'), { id: 'nope234567' })).status).toBe(404);
   });
 
+  test('every certificate gets its own number, saved in the table and shown on its page', async () => {
+    const ids = new Set<string>();
+    for (const user of ['a1', 'a2', 'a3', 'a4']) {
+      const issued = await json(await post(certificates, { courseId: 'starter', learnerName: 'Ana Cruz', appUserId: user, reviewTokens: { 'starter-p1': await tokenFor('starter-p1', user) } }));
+      ids.add(String(issued.id));
+      expect(String(issued.id)).toMatch(/^[a-z2-9]{10}$/);
+      expect((await table('talino_certificates').select({ id: String(issued.id) })).length).toBe(1);
+    }
+    expect(ids.size).toBe(4);
+    const [first] = [...ids];
+    const html = await (await certificatePage(new Request('http://localhost/c/x'), { id: first })).text();
+    expect(html).toContain(`${first.slice(0, 5).toUpperCase()}-${first.slice(5).toUpperCase()}`);
+    expect(html).toContain('Certificate number');
+  });
+
+  test('the AI Expert Engineer certificate needs Talino Pro, then has its own page with its levels', async () => {
+    const body = { courseId: 'ai-journey', learnerName: 'Ana Cruz', appUserId: 'j1' };
+    expect((await post(certificates, { ...body, entitlements: [] })).status).toBe(403);
+    const issued = await json(await post(certificates, { ...body, entitlements: ['talino_pro'] }));
+    const again = await json(await post(certificates, { ...body, entitlements: ['talino_pro'] }));
+    expect(again.id).toBe(issued.id);
+    const html = await (await certificatePage(new Request('http://localhost/c/x'), { id: String(issued.id) })).text();
+    expect(html).toContain('AI EXPERT ENGINEER');
+    expect(html).toContain('Levels completed');
+    expect(html).toContain('Verified by Talino');
+  });
+
+  test('there is a sample page for each kind of certificate, all labelled as samples', async () => {
+    for (const [id, text] of [['sample', 'AI Basics for Tech'], ['sample-master', 'Talino Master'], ['sample-engineer', 'AI EXPERT ENGINEER']] as const) {
+      const page = await certificatePage(new Request(`http://localhost/c/${id}`), { id });
+      expect(page.status).toBe(200);
+      const html = await page.text();
+      expect(html).toContain(text);
+      expect(html).toContain('This is a sample page');
+      expect(html).toContain('SAMPL-E0001');
+      expect(html).not.toContain('Verified by Talino');
+    }
+    expect((await certificatePage(new Request('http://localhost/c/sample-other'), { id: 'sample-other' })).status).toBe(404);
+  });
+
   test("someone else's review token doesn't count", async () => {
     expect((await post(certificates, { courseId: 'starter', learnerName: 'Ben', appUserId: 'u2', reviewTokens: { 'starter-p1': await tokenFor('starter-p1', 'u1') } })).status).toBe(409);
   });

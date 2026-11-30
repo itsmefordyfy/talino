@@ -31,7 +31,7 @@ const en = {
     newLook: { title: 'A fresh look for Tali and Tala', body: 'Your coaches have been redrawn: sharper, friendlier and with 20 new expressions, at their desk with the Talino laptop.' },
     otherApps: { title: 'Try our other apps', body: 'In Settings, a new Try our other apps section lists the other apps from Fordytech Solutions, each opening its page in the app.' },
     diagramFix: { title: 'Cleaner diagrams in lessons', body: 'Wide flowcharts that you swipe sideways no longer leave a long blank space under them.' },
-    verifyLink: { title: 'Verify your certificates', body: 'Each certificate now has a verification link that shows your name, the course, the date and the projects Tali reviewed, so anyone you share it with can check it is real. It is also added when you add the certificate to LinkedIn.' },
+    verifyLink: { title: 'Verify your certificates', body: 'Each certificate now has its own certificate number and a verification link. The page shows the certificate itself with your name, the course, the date and the projects Tali reviewed, so anyone you share it with can check it is real. You can also download each certificate as a PDF or a PNG image.' },
     backup: { title: 'Backup & Restore', body: 'Your progress is backed up automatically to iCloud on iPhone, and you can export and import a backup file.' },
   },
 };

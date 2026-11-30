@@ -8,7 +8,7 @@
  * finished one, so the certificate waits until those are done too. Optional side steps (freelance, teaching…) are never required.
  */
 export const JOURNEY_CERTIFICATE_ID = 'ai-journey';
-export const JOURNEY_CERTIFICATE_TITLE = 'Certified AI Expert';
+export const JOURNEY_CERTIFICATE_TITLE = 'Certified AI Expert Engineer';
 export const JOURNEY_CERTIFICATE_PROGRAM = 'Talino AI Builder Journey';
 
 export const JOURNEY_CERTIFICATE_LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'] as const;

@@ -18,13 +18,17 @@ export type VerificationCardProps = {
   /** The certificate is being sent to the server. */
   pending: boolean;
   problem: VerificationProblem | null;
+  /** The address is the sample page (development builds, demo data): a note says so. */
+  sample?: boolean;
   onRetry: () => void;
 };
 
 /** The verification link under a certificate: being made, ready to copy or open, or why it couldn't be made (the certificate itself always works). */
-export function VerificationCard({ url, pending, problem, onRetry }: VerificationCardProps) {
+export function VerificationCard({ url, pending, problem, sample = false, onRetry }: VerificationCardProps) {
   const strings = useLocalized(verificationStrings);
   const [copied, setCopied] = useState(false);
+  // Nothing to show (no link, not being made, no problem): no empty card with only a title.
+  if (!url && !pending && !problem) return null;
 
   return (
     <Card style={styles.card}>
@@ -32,7 +36,7 @@ export function VerificationCard({ url, pending, problem, onRetry }: Verificatio
       {url ? (
         <>
           <ThemedText type="secondary" themeColor="textSecondary">
-            {strings.detail}
+            {sample ? strings.sample : strings.detail}
           </ThemedText>
           <ThemedText type="bodySemiBold" selectable numberOfLines={2}>
             {url}

@@ -12,10 +12,14 @@ import { journeyCertificateStrings } from '../journey-strings';
 import { masterySealSvg } from '../lib/certificate-art';
 import { JOURNEY_CERTIFICATE_LEVELS, JOURNEY_CERTIFICATE_PROGRAM, JOURNEY_LEVEL_NAMES } from '../lib/journey-certificate';
 import { SIGNATURE_ASPECT, SIGNATURE_DATA_URI, SIGNER_NAME, SIGNER_TITLE } from '../lib/signature';
+import { verificationStrings } from '../verification-strings';
+import { BrandMark } from './brand-mark';
 
 export type JourneyCertificateCardProps = {
   learnerName: string;
   issued: string;
+  /** The server's number, formatted; shown once the certificate has one. */
+  number?: string | null;
 };
 
 const SEAL = masterySealSvg('card-mastery');
@@ -23,11 +27,12 @@ const NIGHT = [M.night, M.nightDeep] as const;
 const GOLD = [M.goldDeep, M.goldLight, M.goldDeep] as const;
 
 /**
- * The AI Expert certificate, Talino's highest: night indigo and gold instead of the white paper of a course certificate, "AI EXPERT"
+ * The AI Expert Engineer certificate, Talino's highest: night indigo and gold instead of the white paper of a course certificate, "AI EXPERT ENGINEER"
  * as the title, the four levels as gold medallions, and a gold seal. The same design as its PDF (`journeyCertificateHtml`).
  */
-export function JourneyCertificateCard({ learnerName, issued }: JourneyCertificateCardProps) {
+export function JourneyCertificateCard({ learnerName, issued, number = null }: JourneyCertificateCardProps) {
   const strings = useLocalized(journeyCertificateStrings);
+  const verification = useLocalized(verificationStrings);
   return (
     <LinearGradient colors={NIGHT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.paper}>
       <View style={styles.frame} pointerEvents="none" />
@@ -40,7 +45,7 @@ export function JourneyCertificateCard({ learnerName, issued }: JourneyCertifica
 
       <View style={styles.content}>
         <View style={styles.brand} accessible accessibilityLabel={`Talino. ${strings.highest}`}>
-          <Icon name="auto_awesome" size={16} tint={M.gold} filled />
+          <BrandMark />
           <ThemedText type="secondarySemiBold" style={styles.ivory}>
             Talino
           </ThemedText>
@@ -114,6 +119,12 @@ export function JourneyCertificateCard({ learnerName, issued }: JourneyCertifica
             </View>
           </View>
         </View>
+
+        {number ? (
+          <ThemedText type="caption" style={[styles.soft, styles.center, styles.number]} selectable>
+            {verification.numberLabel} {number}
+          </ThemedText>
+        ) : null}
       </View>
     </LinearGradient>
   );
@@ -245,6 +256,10 @@ const styles = StyleSheet.create({
   },
   soft: {
     color: M.ivorySoft,
+  },
+  number: {
+    marginTop: Spacing.three,
+    letterSpacing: 1,
   },
   gold: {
     color: M.gold,

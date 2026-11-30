@@ -2,7 +2,7 @@ import * as Print from 'expo-print';
 import { router, Stack } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -28,17 +28,22 @@ import { JourneyCertificateCard } from '../components/journey-certificate-card';
 import { journeyCertificateStrings } from '../journey-strings';
 import { JOURNEY_CERTIFICATE_ID, JOURNEY_CERTIFICATE_TITLE, journeyCertificateStatus } from '../lib/journey-certificate';
 import { journeyCertificateHtml } from '../lib/journey-certificate-html';
-import { linkedInAddUrl } from '../lib/linkedin';
+import { VerificationCard } from '../components/verification-card';
+import { useCertificateImage } from '../hooks/use-certificate-image';
+import { useCertificateVerification } from '../hooks/use-certificate-verification';
 import { certificateStrings } from '../strings';
+import { verificationStrings } from '../verification-strings';
 
 /**
- * The AI Expert certificate: the whole AI Builder Journey finished, every level Beginner to Expert (`journeyCertificateStatus`).
- * Earned on the phone the first time it is complete and saved once (its issue date never moves), then shared as a PDF or added to
- * LinkedIn, like a course certificate.
+ * The AI Expert Engineer certificate: the whole AI Builder Journey finished, every level Beginner to Expert (`journeyCertificateStatus`).
+ * Earned on the phone the first time it is complete and saved once (its issue date never moves), then downloaded as a PDF or a PNG, like a
+ * course certificate (no Add to LinkedIn, owner 2026-11-30).
  */
 export function JourneyCertificateScreen() {
   const strings = useLocalized(journeyCertificateStrings);
   const common = useLocalized(certificateStrings);
+  const text = useLocalized(verificationStrings);
+  const [cardRef, shareImage] = useCertificateImage(JOURNEY_CERTIFICATE_TITLE);
   const dispatch = useAppDispatch();
   const learnerName = useAppSelector(selectLearnerName);
   const journey = useJourney();
@@ -52,6 +57,7 @@ export function JourneyCertificateScreen() {
   // Once issued it stays: a later change to the journey (a new course placed in it) never takes a certificate away.
   const earned = !!row || (!journey.isPending && status.earned);
   const ready = earned && learnerName.length >= 2;
+  const verification = useCertificateVerification({ courseId: JOURNEY_CERTIFICATE_ID, kind: 'journey', row, learnerName, ready });
 
   useEffect(() => {
     if (ready && certificates.data && !row) ensure.mutate({ name: learnerName }, { onSuccess: () => {
@@ -87,7 +93,7 @@ export function JourneyCertificateScreen() {
 
   const sharePdf = async () => {
     try {
-      const { uri } = await Print.printToFileAsync({ html: journeyCertificateHtml({ learnerName, issued }), width: 842, height: 595 });
+      const { uri } = await Print.printToFileAsync({ html: journeyCertificateHtml({ learnerName, issued, number: verification.number }), width: 842, height: 595 });
       await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: JOURNEY_CERTIFICATE_TITLE });
     } catch (error) {
       reportError(error, 'certificates', { step: 'journey-pdf' });
@@ -95,22 +101,24 @@ export function JourneyCertificateScreen() {
     }
   };
 
+  const sharePng = async () => {
+    if (!(await shareImage())) setNotice(text.pngFailed);
+  };
+
   return (
     <Screen
       footer={
         <View style={styles.actions}>
-          <Button title={common.sharePdf} icon="picture_as_pdf" onPress={() => void sharePdf()} />
-          <Button
-            title={common.linkedIn}
-            icon="work"
-            variant="secondary"
-            onPress={() => void Linking.openURL(linkedInAddUrl({ name: `${JOURNEY_CERTIFICATE_TITLE} (Talino)`, issuedAt, url: null, certId: null }))}
-          />
+          <Button title={text.downloadPdf} icon="picture_as_pdf" onPress={() => void sharePdf()} />
+          <Button title={text.downloadPng} icon="image" variant="secondary" onPress={() => void sharePng()} />
         </View>
       }>
       <Stack.Screen options={{ title: strings.title }} />
-      <JourneyCertificateCard learnerName={learnerName} issued={issued} />
+      <View ref={cardRef} collapsable={false}>
+        <JourneyCertificateCard learnerName={learnerName} issued={issued} number={verification.number} />
+      </View>
       {notice && <Notice tone="warning" message={notice} />}
+      {verification.show && <VerificationCard url={verification.url} sample={verification.sample} pending={verification.pending} problem={verification.problem} onRetry={verification.retry} />}
     </Screen>
   );
 }
