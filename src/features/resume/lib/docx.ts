@@ -1,12 +1,9 @@
 import type { ResumeContent } from './document';
 import { contactLine, docBlocks, photoOf, SPACING } from './render';
 import { ACCENT_HEX, PAPER_TWIPS, TEMPLATES, WORD_FONTS, type ResumeStyle } from './templates';
-import { makeZip, readZipEntry, type Inflate } from './zip';
+import { makeZip, readZipEntry, xmlText, type Inflate } from './zip';
 
-/** Text made safe for XML: markup escaped, and the control characters XML forbids dropped. */
-export function xmlText(value: string): string {
-  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+export { xmlText };
 
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 

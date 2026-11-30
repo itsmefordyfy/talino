@@ -13,7 +13,7 @@ deployed with EAS Hosting. Nothing has been deployed or configured yet.
    - `REVIEW_SIGNING_SECRET`: a long random string (signs passed project reviews for certificates).
    - RevenueCat keys and the webhook secret: see `docs/revenuecat.md`.
    - Optional: `AI_GLOBAL_DAILY_LIMIT` (cost guard), `REFERRAL_REWARD_ENTITLEMENT` (default `mini_ai_engineering`).
-3. **Deploy:** `npx expo export --platform web` then `npx eas-cli@latest deploy --prod`; set
+3. **Deploy:** `npx expo export --platform web --no-ssg` then `npx eas-cli@latest deploy --prod` (`--no-ssg`: API routes only; without it the page renderer carries a second copy of the course catalog and the Worker is over Cloudflare's 63.9 MiB limit); set
    `EXPO_PUBLIC_API_ORIGIN` (the deployed https origin) in `.env.production.local` for release builds.
 4. **Schools and employers:** create classes and employer keys with the SQL examples at the end of
    the migration file, and send the teacher or employer their link.
